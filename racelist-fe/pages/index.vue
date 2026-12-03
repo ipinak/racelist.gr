@@ -63,6 +63,34 @@
       </div>
     </section>
 
+    <!-- TURBO RUN GAME -->
+    <section class="px-4 md:px-8 pb-14">
+      <NuxtLink
+        to="/turbo-run"
+        class="group block max-w-[1180px] mx-auto rounded-2xl border-[1.5px] border-blue-deep bg-paper-dim no-underline transition-colors hover:bg-paper"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-6 px-6 md:px-10 py-8 md:py-10">
+          <div class="max-w-xl">
+            <div class="font-mono text-[11px] uppercase tracking-wide text-blue mb-1">
+              Νέο · Παιχνίδι
+            </div>
+            <div class="font-display font-semibold text-2xl md:text-3xl tracking-[-0.5px] text-ink">
+              Turbo Run — <span class="text-blue italic font-medium">τρέξε τη διαδρομή</span>
+            </div>
+            <p class="mt-3 text-[15px] text-grey leading-relaxed">
+              Τρέξε σε 6 διαδρομές — Ζαγόρι, Όλυμπο, Αθήνα, Θεσσαλονίκη, Ιωάννινα,
+              Ηράκλειο. Απόφυγε πέτρες, πιάσε νερό & gel, κέρδισε τους αντιπάλους.
+            </p>
+          </div>
+          <span
+            class="bg-blue-deep text-paper px-7 py-3.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 group-hover:bg-ink transition-colors"
+          >
+            Παίξε τώρα →
+          </span>
+        </div>
+      </NuxtLink>
+    </section>
+
     <!-- TOOLS -->
     <section class="bg-blue-deep text-paper px-4 md:px-8 py-14">
       <div class="max-w-[1180px] mx-auto">
