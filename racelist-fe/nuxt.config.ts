@@ -89,6 +89,18 @@ export default defineNuxtConfig({
         '/agwnes/kalentari-agwnwn-oktobrios-2026/',
         '/agwnes/kalentari-agwnwn-noembrios-2026/',
         '/agwnes/kalentari-agwnwn-dekembrios-2026/',
+        '/agwnes/kalentari-agwnwn-ianouarios-2027/',
+        '/agwnes/kalentari-agwnwn-febrouarios-2027/',
+        '/agwnes/kalentari-agwnwn-martios-2027/',
+        '/agwnes/kalentari-agwnwn-aprilios-2027/',
+        '/agwnes/kalentari-agwnwn-maios-2027/',
+        '/agwnes/kalentari-agwnwn-iounios-2027/',
+        '/agwnes/kalentari-agwnwn-ioulios-2027/',
+        '/agwnes/kalentari-agwnwn-augoustos-2027/',
+        '/agwnes/kalentari-agwnwn-septembrios-2027/',
+        '/agwnes/kalentari-agwnwn-oktobrios-2027/',
+        '/agwnes/kalentari-agwnwn-noembrios-2027/',
+        '/agwnes/kalentari-agwnwn-dekembrios-2027/',
 
         // arthra
         '/arthra/',

@@ -12,6 +12,26 @@
     </p>
 
     <h2 class="font-display text-xl font-semibold text-ink mb-4">
+      Αγώνες {{ year + 1 }}
+    </h2>
+    <ul
+      class="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 list-none p-0 mb-10"
+    >
+      <li
+        v-for="month in nextYearMonths"
+        :key="month.href"
+        class="border border-line rounded-xl p-4 text-center hover:bg-paper-dim hover:border-blue transition-colors"
+      >
+        <NuxtLink
+          :to="month.href"
+          class="text-lg font-semibold text-blue hover:text-blue-deep"
+        >
+          {{ month.label }}
+        </NuxtLink>
+      </li>
+    </ul>
+
+    <h2 class="font-display text-xl font-semibold text-ink mb-4">
       Αγώνες {{ year }}
     </h2>
     <ul
@@ -103,6 +123,58 @@
     {
       label: 'Δεκέμβριος 2026',
       href: '/agwnes/kalentari-agwnwn-dekembrios-2026/',
+    },
+  ];
+
+  // Next year's calendar pages (kalentari-agwnwn-<minas>-2027.vue).
+  const nextYearMonths = [
+    {
+      label: 'Ιανουάριος 2027',
+      href: '/agwnes/kalentari-agwnwn-ianouarios-2027/',
+    },
+    {
+      label: 'Φεβρουάριος 2027',
+      href: '/agwnes/kalentari-agwnwn-febrouarios-2027/',
+    },
+    {
+      label: 'Μάρτιος 2027',
+      href: '/agwnes/kalentari-agwnwn-martios-2027/',
+    },
+    {
+      label: 'Απρίλιος 2027',
+      href: '/agwnes/kalentari-agwnwn-aprilios-2027/',
+    },
+    {
+      label: 'Μάιος 2027',
+      href: '/agwnes/kalentari-agwnwn-maios-2027/',
+    },
+    {
+      label: 'Ιούνιος 2027',
+      href: '/agwnes/kalentari-agwnwn-iounios-2027/',
+    },
+    {
+      label: 'Ιούλιος 2027',
+      href: '/agwnes/kalentari-agwnwn-ioulios-2027/',
+    },
+    {
+      label: 'Αύγουστος 2027',
+      href: '/agwnes/kalentari-agwnwn-augoustos-2027/',
+    },
+    {
+      label: 'Σεπτέμβριος 2027',
+      href: '/agwnes/kalentari-agwnwn-septembrios-2027/',
+    },
+    {
+      label: 'Οκτώβριος 2027',
+      href: '/agwnes/kalentari-agwnwn-oktobrios-2027/',
+    },
+    {
+      label: 'Νοέμβριος 2027',
+      href: '/agwnes/kalentari-agwnwn-noembrios-2027/',
+    },
+    {
+      label: 'Δεκέμβριος 2027',
+      href: '/agwnes/kalentari-agwnwn-dekembrios-2027/',
     },
   ];
 
@@ -223,7 +295,11 @@
       },
       mainEntity: {
         '@type': 'ItemList',
-        itemListElement: [...currentYearMonths, ...previousYearMonths].map(
+        itemListElement: [
+          ...nextYearMonths,
+          ...currentYearMonths,
+          ...previousYearMonths,
+        ].map(
           (month, index) => ({
             '@type': 'ListItem',
             position: index + 1,
