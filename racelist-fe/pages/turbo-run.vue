@@ -273,13 +273,12 @@ function startRace(i) {
     const kind = roll < 0.12 ? 'water' : roll < 0.19 ? 'gel' : t.obstacles[Math.floor(r() * 3)];
     items.push({ d, x: (r() - 0.5) * (TW - 40), kind, hit: false });
   }
-  const colors = ['#1F5BFF', '#5BC8FF', '#FFD23F'];
   g = {
     t,
     items,
     time: 0,
     player: { d: 0, x: 0, speed: 0, stamina: 100, stun: 0, boost: 0, phase: 0 },
-    rivals: t.rivals.map((sp, k) => ({ d: 0, x: (k - 1) * 45 - 10, base: sp, phase: k, color: colors[k], wob: r() * 10 })),
+    rivals: t.rivals.map((sp, k) => ({ d: 0, x: (k - 1) * 45 - 10, base: sp, phase: k, look: RIVAL_LOOKS[k], wob: r() * 10 })),
     particles: [],
     hits: 0,
     pickups: 0,
@@ -503,13 +502,13 @@ function draw(ctx) {
 
   // runners (sorted back to front)
   const runners = [
-    ...g.rivals.map((r) => ({ d: r.d, x: r.x, color: r.color, phase: r.phase2 || 0 })),
-    { d: p.d, x: p.x, color: '#E8202A', phase: p.phase, me: true },
+    ...g.rivals.map((r) => ({ d: r.d, x: r.x, look: r.look, phase: r.phase2 || 0, speed: 1 })),
+    { d: p.d, x: p.x, look: PLAYER_LOOK, phase: p.phase, me: true, stun: p.stun > 0, boost: p.boost > 0 },
   ].sort((a, b) => b.d - a.d);
   for (const r of runners) {
     const y = sy(r.d);
     if (y < -40 || y > H + 40) continue;
-    drawRunner(ctx, cx(r.d) + r.x, y, r.color, r.phase, r.me);
+    drawRunner(ctx, cx(r.d) + r.x, y, r);
   }
 
   for (const pa of g.particles) {
@@ -916,24 +915,114 @@ function drawItem(ctx, kind, x, y) {
   ctx.restore();
 }
 
-function drawRunner(ctx, x, y, color, phase, me) {
-  const sw = Math.sin(phase) * 9;
-  ctx.fillStyle = '#00000033';
-  ctx.beginPath(); ctx.ellipse(x, y + 16, 14, 5, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#071A4D'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(x - 5, y + 2); ctx.lineTo(x - 6, y + 14 + sw * 0.4); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x + 5, y + 2); ctx.lineTo(x + 6, y + 14 - sw * 0.4); ctx.stroke();
-  ctx.strokeStyle = '#f1c27d'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(x - 10, y - 4); ctx.lineTo(x - 13, y + 4 - sw * 0.6); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x + 10, y - 4); ctx.lineTo(x + 13, y + 4 + sw * 0.6); ctx.stroke();
-  ctx.fillStyle = color;
-  ctx.beginPath(); ctx.roundRect(x - 11, y - 10, 22, 16, 5); ctx.fill();
-  ctx.fillStyle = '#f1c27d';
-  ctx.beginPath(); ctx.arc(x, y - 15, 7, 0, 7); ctx.fill();
-  if (me) {
-    ctx.fillStyle = '#FFD23F'; ctx.font = '900 italic 9px Commissioner, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('YOU', x, y + 1);
-    ctx.beginPath(); ctx.moveTo(x - 6, y - 34); ctx.lineTo(x + 6, y - 34); ctx.lineTo(x, y - 26); ctx.fill();
+// ---------- runners (seen from behind, as the camera follows them) ----------
+const PLAYER_LOOK = { shirt: '#E8202A', trim: '#FFD23F', shorts: '#071A4D', shoe: '#FFD23F', skin: '#e0ac7e', hair: '#3a2716', style: 'cap', cap: '#FFD23F', bib: '1' };
+const RIVAL_LOOKS = [
+  { shirt: '#1F5BFF', trim: '#ffffff', shorts: '#0b1f5c', shoe: '#ff7a1a', skin: '#8d5a3b', hair: '#111111', style: 'short', bib: '27' },
+  { shirt: '#5BC8FF', trim: '#071A4D', shorts: '#1b1b1b', shoe: '#E8202A', skin: '#f1c9a5', hair: '#c9952f', style: 'ponytail', bib: '44' },
+  { shirt: '#2fbf71', trim: '#ffffff', shorts: '#2a2a2a', shoe: '#5BC8FF', skin: '#c68a5e', hair: '#5a3a22', style: 'headband', band: '#E8202A', bib: '108' },
+];
+
+function limb(ctx, x1, y1, x2, y2, x3, y3, w, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.stroke();
+}
+
+function drawRunner(ctx, x, y, r) {
+  const L = r.look;
+  const ph = r.phase;
+  const bounce = Math.abs(Math.sin(ph)) * 2.5;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1.25, 1.25);
+  if (r.stun) ctx.rotate(Math.sin(g.time * 30) * 0.12);
+
+  // shadow
+  ctx.fillStyle = '#00000038';
+  ctx.beginPath(); ctx.ellipse(0, 15, 13, 4.5, 0, 0, 7); ctx.fill();
+  ctx.translate(0, -bounce);
+
+  // legs: the lifted leg kicks back (foot rises, sole shows)
+  for (const side of [-1, 1]) {
+    const lift = Math.max(0, Math.sin(ph + (side > 0 ? Math.PI : 0)));
+    const hx = side * 4.5;
+    const kx = hx + side * 1;
+    const ky = 6 + lift * 1;
+    const fy = 15 - lift * 9;
+    limb(ctx, hx, 0, kx, ky, kx - side * 0.5, fy, 4.6, L.skin);
+    // shoe
+    ctx.fillStyle = L.shoe;
+    ctx.beginPath(); ctx.roundRect(kx - 3.5, fy - 1, 7, 4.5, 2); ctx.fill();
+    if (lift > 0.3) { ctx.fillStyle = '#ffffffcc'; ctx.fillRect(kx - 3, fy + 1.5, 6, 1.5); }
+    // sock
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(kx - 2.3, fy - 3, 4.6, 2.2);
+  }
+
+  // shorts
+  ctx.fillStyle = L.shorts;
+  ctx.beginPath(); ctx.moveTo(-8.5, -3); ctx.lineTo(8.5, -3); ctx.lineTo(9.5, 4); ctx.lineTo(1, 4.5); ctx.lineTo(0, 2); ctx.lineTo(-1, 4.5); ctx.lineTo(-9.5, 4); ctx.fill();
+
+  // arms swing opposite to legs (bent at the elbow)
+  for (const side of [-1, 1]) {
+    const sw = Math.sin(ph + (side > 0 ? 0 : Math.PI));
+    const sx = side * 8.5;
+    const ex = side * 11;
+    const ey = -10 + 6 - sw * 3;
+    const hx = side * 8;
+    const hy = ey - 4 - sw * 3;
+    limb(ctx, sx, -16, ex, ey, hx, hy, 3.6, L.skin);
+  }
+
+  // singlet with bib on the back
+  ctx.fillStyle = L.shirt;
+  ctx.beginPath();
+  ctx.moveTo(-7.5, -19); ctx.lineTo(-4, -20); ctx.lineTo(4, -20); ctx.lineTo(7.5, -19);
+  ctx.lineTo(9, -3); ctx.lineTo(-9, -3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = L.trim; ctx.fillRect(-9, -5, 18, 2);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(-5, -15, 10, 8);
+  ctx.fillStyle = '#071A4D'; ctx.font = '900 6px Commissioner, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(L.bib, 0, -9.3);
+
+  // neck + head (back of the head, so mostly hair)
+  ctx.fillStyle = L.skin; ctx.fillRect(-2, -23, 4, 4);
+  ctx.beginPath(); ctx.arc(0, -27, 5.6, 0, 7); ctx.fill();
+  ctx.fillStyle = L.hair;
+  ctx.beginPath(); ctx.arc(0, -27.6, 5.6, Math.PI * 0.85, Math.PI * 2.15); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -26, 5.2, 4, 0, 0, Math.PI); ctx.fill();
+  // ears
+  ctx.fillStyle = L.skin;
+  ctx.beginPath(); ctx.arc(-5.6, -26.5, 1.5, 0, 7); ctx.arc(5.6, -26.5, 1.5, 0, 7); ctx.fill();
+
+  if (L.style === 'cap') {
+    ctx.fillStyle = L.cap;
+    ctx.beginPath(); ctx.arc(0, -28.5, 5.9, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-5.9, -29, 11.8, 2.4);
+    ctx.fillStyle = '#071A4D'; ctx.fillRect(-2, -27.4, 4, 1.4); // strap
+  } else if (L.style === 'ponytail') {
+    const swing = Math.sin(ph * 2) * 3;
+    ctx.fillStyle = L.hair;
+    ctx.beginPath(); ctx.ellipse(swing * 0.5, -21, 2.6, 5.5, swing * 0.08, 0, 7); ctx.fill();
+    ctx.fillStyle = '#E8202A'; ctx.fillRect(-1.6, -25.6, 3.2, 1.6);
+  } else if (L.style === 'headband') {
+    ctx.fillStyle = L.band; ctx.fillRect(-5.8, -29.5, 11.6, 2.2);
+    ctx.fillRect(3, -28.4, 2, 4 + Math.sin(ph * 2));
+  }
+
+  // boost: speed streaks behind the runner
+  if (r.boost) {
+    ctx.strokeStyle = '#FFD23Fcc'; ctx.lineWidth = 1.6;
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath(); ctx.moveTo(i * 7, 18); ctx.lineTo(i * 7, 30 + Math.random() * 8); ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  if (r.me) {
+    // marker above the player
+    ctx.fillStyle = '#FFD23F';
+    ctx.beginPath(); ctx.moveTo(x - 7, y - 54); ctx.lineTo(x + 7, y - 54); ctx.lineTo(x, y - 45); ctx.fill();
+    ctx.font = '900 italic 10px Commissioner, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('YOU', x, y - 58);
   }
 }
 
