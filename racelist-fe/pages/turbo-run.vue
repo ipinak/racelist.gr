@@ -146,52 +146,77 @@ const TW = 170; // track width
 
 const TRACKS = [
   {
-    id: 'zagori', name: 'Ζαγόρι 54K', kind: 'ΟΡΕΙΝΟΣ', km: 54, elev: 1240, len: 7000,
+    id: 'zagori', name: 'Ζαγόρι 54K', kind: 'ΟΡΕΙΝΟΣ', km: 54, elev: 1240, len: 18000,
     c1: '#1F5BFF', c2: '#E8202A', type: 'trail',
     bg: '#2f6b3a', surface: '#a9794a', edge: '#6b4a2b',
     curve: (d) => Math.sin(d / 420) * 110 + Math.sin(d / 157) * 35,
     elevF: (d) => Math.sin(d / 900) * 120 + Math.sin(d / 330) * 40,
     obstacles: ['rock', 'root', 'rock'], rivals: [228, 236, 244],
+    bridges: [5200, 12400],
+    landmarks: [
+      { kind: 'stoneHouse', d: 2400, side: 1 }, { kind: 'stoneHouse', d: 2700, side: -1 },
+      { kind: 'monastery', d: 8600, side: 1 }, { kind: 'stoneHouse', d: 15200, side: -1 },
+    ],
   },
   {
-    id: 'athens', name: 'Αθήνα 42K', kind: 'ΟΔΙΚΟΣ', km: 42.2, elev: 250, len: 8000,
+    id: 'athens', name: 'Αθήνα 42K', kind: 'ΟΔΙΚΟΣ', km: 42.2, elev: 250, len: 20000,
     c1: '#1F5BFF', c2: '#5BC8FF', type: 'road',
     bg: '#8a8f99', surface: '#3b3f47', edge: '#ffffff',
     curve: (d) => Math.sin(d / 900) * 60,
-    elevF: (d) => Math.min(d, 5200) * 0.03 - Math.max(0, d - 5200) * 0.05,
+    elevF: (d) => Math.min(d, 13000) * 0.03 - Math.max(0, d - 13000) * 0.05,
     obstacles: ['cone', 'puddle', 'cone'], rivals: [250, 258, 266],
+    landmarks: [
+      { kind: 'marathonTomb', d: 1200, side: 1 }, { kind: 'parthenon', d: 15500, side: 1 },
+      { kind: 'parthenon', d: 18200, side: -1 }, { kind: 'stadium', d: 19750, side: 0 },
+    ],
   },
   {
-    id: 'olympus', name: 'Όλυμπος 44K', kind: 'ΟΡΕΙΝΟΣ', km: 44, elev: 3200, len: 7500,
+    id: 'olympus', name: 'Όλυμπος 44K', kind: 'ΟΡΕΙΝΟΣ', km: 44, elev: 3200, len: 18000,
     c1: '#0F3FB8', c2: '#1F5BFF', type: 'mountain',
     bg: '#5c6670', surface: '#c9b48c', edge: '#e9eef5',
     curve: (d) => Math.sin(d / 260) * 120 + Math.cos(d / 610) * 30,
-    elevF: (d) => Math.sin((d / 7500) * Math.PI) * 420 + Math.sin(d / 200) * 15,
+    elevF: (d) => Math.sin((d / 18000) * Math.PI) * 900 + Math.sin(d / 200) * 15,
     obstacles: ['rock', 'snow', 'root'], rivals: [222, 230, 238],
+    landmarks: [
+      { kind: 'refuge', d: 4200, side: -1 }, { kind: 'summit', d: 9000, side: 1 },
+      { kind: 'refuge', d: 13800, side: 1 },
+    ],
   },
   {
-    id: 'ioannina', name: 'Ιωάννινα Lake Run', kind: 'ΛΙΜΝΗ', km: 21.1, elev: 40, len: 6000,
+    id: 'ioannina', name: 'Ιωάννινα Lake Run', kind: 'ΛΙΜΝΗ', km: 21.1, elev: 40, len: 15000,
     c1: '#0F3FB8', c2: '#5BC8FF', type: 'trail', water: '#2f7fb8',
     bg: '#3d7a45', surface: '#c2a878', edge: '#e8dcc8',
     curve: (d) => Math.sin(d / 700) * 70 + Math.sin(d / 230) * 20,
     elevF: (d) => Math.sin(d / 500) * 6,
     obstacles: ['root', 'puddle', 'rock'], rivals: [240, 248, 256],
+    landmarks: [
+      { kind: 'island', d: 3200, side: -1 }, { kind: 'castle', d: 7000, side: -1 },
+      { kind: 'island', d: 11000, side: -1 }, { kind: 'castle', d: 14200, side: -1 },
+    ],
   },
   {
-    id: 'thessaloniki', name: 'Θεσσαλονίκη 10K', kind: 'ΟΔΙΚΟΣ', km: 10, elev: 15, len: 4500,
+    id: 'thessaloniki', name: 'Θεσσαλονίκη 10K', kind: 'ΟΔΙΚΟΣ', km: 10, elev: 15, len: 11000,
     c1: '#E8202A', c2: '#FFD23F', type: 'road', water: '#1F5BFF',
     bg: '#9aa0aa', surface: '#3b3f47', edge: '#ffffff',
     curve: (d) => Math.sin(d / 1100) * 40,
     elevF: (d) => Math.sin(d / 700) * 3,
     obstacles: ['cone', 'puddle', 'cone'], rivals: [262, 270, 278],
+    landmarks: [
+      { kind: 'whiteTower', d: 2600, side: 1 }, { kind: 'umbrellas', d: 5400, side: -1 },
+      { kind: 'whiteTower', d: 8200, side: 1 }, { kind: 'umbrellas', d: 10300, side: -1 },
+    ],
   },
   {
-    id: 'heraklion', name: 'Ηράκλειο 21K', kind: 'ΗΜΙΜΑΡΑΘΩΝΙΟΣ', km: 21.1, elev: 150, len: 6000,
-    c1: '#E8202A', c2: '#1F5BFF', type: 'road',
+    id: 'heraklion', name: 'Ηράκλειο 21K', kind: 'ΗΜΙΜΑΡΑΘΩΝΙΟΣ', km: 21.1, elev: 150, len: 15000,
+    c1: '#E8202A', c2: '#1F5BFF', type: 'road', water: '#1F5BFF',
     bg: '#c4a97a', surface: '#45484f', edge: '#ffffff',
     curve: (d) => Math.sin(d / 600) * 70 + Math.cos(d / 250) * 15,
     elevF: (d) => Math.sin(d / 1200) * 50 + Math.sin(d / 380) * 12,
     obstacles: ['cone', 'rock', 'cone'], rivals: [244, 252, 260],
+    landmarks: [
+      { kind: 'koules', d: 2200, side: -1 }, { kind: 'lions', d: 6200, side: 1 },
+      { kind: 'koules', d: 10200, side: -1 }, { kind: 'lions', d: 13400, side: 1 },
+    ],
   },
 ];
 
@@ -410,6 +435,16 @@ function draw(ctx) {
       ctx.fillStyle = t.water;
       ctx.fillRect(0, y, c - TW / 2 - 30, 7);
     }
+    const onBridge = t.bridges?.some((b) => Math.abs(d - b) < 45);
+    if (onBridge) {
+      ctx.fillStyle = '#2f7fb8';
+      ctx.fillRect(0, y, W, 7);
+      ctx.fillStyle = '#7d7468';
+      ctx.fillRect(c - TW / 2 - 14, y, TW + 28, 7);
+      ctx.fillStyle = (Math.floor(d / 9) % 2) ? '#a39a8c' : '#958c7e';
+      ctx.fillRect(c - TW / 2, y, TW, 7);
+      continue;
+    }
     ctx.fillStyle = t.edge;
     if (t.type === 'road') ctx.fillStyle = Math.floor(d / 30) % 2 ? '#E8202A' : '#fff';
     ctx.fillRect(c - TW / 2 - 8, y, TW + 16, 7);
@@ -436,6 +471,14 @@ function draw(ctx) {
       }
     }
   }
+
+  // landmarks
+  for (const lm of t.landmarks || []) {
+    const y = sy(lm.d);
+    if (y < -260 || y > H + 120) continue;
+    drawLandmark(ctx, lm, cx(lm.d), y);
+  }
+  drawStartArch(ctx);
 
   // items
   for (const it of g.items) {
@@ -473,6 +516,202 @@ function draw(ctx) {
   }
 
   drawProfile(ctx);
+}
+
+// ---------- landmarks: one recognisable sight per route ----------
+function caption(ctx, text, x, y) {
+  ctx.font = '900 italic 12px Commissioner, sans-serif';
+  ctx.textAlign = 'center';
+  const w = ctx.measureText(text).width + 14;
+  ctx.fillStyle = '#071A4DDD';
+  ctx.fillRect(x - w / 2, y, w, 18);
+  ctx.fillStyle = '#FFD23F';
+  ctx.fillText(text, x, y + 13);
+}
+
+function drawLandmark(ctx, lm, c, y) {
+  const off = TW / 2 + 30;
+  const x = lm.side === 0 ? c : c + lm.side * (off + 90);
+  ctx.save();
+  switch (lm.kind) {
+    case 'parthenon': {
+      // the hill of the Acropolis
+      ctx.fillStyle = '#a08a62';
+      ctx.beginPath(); ctx.ellipse(x, y + 20, 110, 46, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#8a7550'; ctx.fillRect(x - 110, y + 18, 220, 8);
+      // temple
+      ctx.fillStyle = '#efe6d2';
+      ctx.fillRect(x - 70, y - 22, 140, 8); // stylobate
+      for (let i = 0; i < 8; i++) ctx.fillRect(x - 66 + i * 18, y - 68, 9, 46);
+      ctx.fillRect(x - 74, y - 76, 148, 9); // entablature
+      ctx.beginPath(); ctx.moveTo(x - 76, y - 76); ctx.lineTo(x, y - 98); ctx.lineTo(x + 76, y - 76); ctx.fill();
+      ctx.fillStyle = '#cbbd9f'; ctx.fillRect(x - 70, y - 14, 140, 4);
+      caption(ctx, 'ΠΑΡΘΕΝΩΝΑΣ', x, y + 30);
+      break;
+    }
+    case 'stadium': {
+      // Kallimarmaro marble terraces on both sides of the finish
+      for (const s of [-1, 1]) {
+        for (let r = 0; r < 6; r++) {
+          ctx.fillStyle = r % 2 ? '#f4f1ea' : '#dcd6c8';
+          const xx = c + s * (TW / 2 + 14 + r * 14);
+          ctx.fillRect(xx - 7, y - 220, 14, 300);
+        }
+      }
+      caption(ctx, 'ΚΑΛΛΙΜΑΡΜΑΡΟ', c, y - 250);
+      break;
+    }
+    case 'marathonTomb': {
+      ctx.fillStyle = '#6f8f4a';
+      ctx.beginPath(); ctx.ellipse(x, y, 70, 34, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#efe6d2'; ctx.fillRect(x - 4, y - 70, 8, 40);
+      ctx.beginPath(); ctx.arc(x, y - 74, 7, 0, 7); ctx.fill();
+      caption(ctx, 'ΤΥΜΒΟΣ ΜΑΡΑΘΩΝΑ', x, y + 6);
+      break;
+    }
+    case 'whiteTower': {
+      ctx.fillStyle = '#00000022'; ctx.beginPath(); ctx.ellipse(x + 8, y + 4, 46, 12, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#f7f5ef'; ctx.fillRect(x - 36, y - 110, 72, 112);
+      ctx.fillStyle = '#e4e0d4'; ctx.fillRect(x + 14, y - 110, 22, 112);
+      // battlements
+      for (let i = 0; i < 6; i++) { ctx.fillStyle = '#f7f5ef'; ctx.fillRect(x - 36 + i * 13, y - 118, 8, 8); }
+      // top turret
+      ctx.fillStyle = '#f7f5ef'; ctx.fillRect(x - 18, y - 146, 36, 30);
+      ctx.fillStyle = '#e4e0d4'; ctx.fillRect(x + 6, y - 146, 12, 30);
+      ctx.fillStyle = '#071A4D';
+      for (let r = 0; r < 4; r++) for (let i = 0; i < 3; i++) ctx.fillRect(x - 24 + i * 20, y - 96 + r * 24, 5, 10);
+      // flag
+      ctx.fillStyle = '#444'; ctx.fillRect(x - 1, y - 176, 2, 30);
+      ctx.fillStyle = '#1F5BFF'; ctx.fillRect(x + 1, y - 176, 22, 14);
+      ctx.fillStyle = '#fff'; ctx.fillRect(x + 1, y - 171, 22, 3);
+      caption(ctx, 'ΛΕΥΚΟΣ ΠΥΡΓΟΣ', x, y + 10);
+      break;
+    }
+    case 'umbrellas': {
+      // Zongolopoulos' Umbrellas on the seafront
+      for (let i = 0; i < 5; i++) {
+        const ux = x - 40 + i * 20;
+        const uy = y - 60 - i * 14;
+        ctx.strokeStyle = '#d9dde3'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(ux, uy); ctx.lineTo(ux, y + 6); ctx.stroke();
+        ctx.fillStyle = '#eef1f4';
+        ctx.beginPath(); ctx.arc(ux, uy, 16, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = '#b7bec8'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(ux - 16, uy); ctx.lineTo(ux + 16, uy); ctx.stroke();
+      }
+      caption(ctx, 'ΟΜΠΡΕΛΕΣ', x, y + 12);
+      break;
+    }
+    case 'koules': {
+      // Venetian sea fortress of Heraklion
+      ctx.fillStyle = '#a99a7c'; ctx.fillRect(x - 10, y - 6, 140, 14); // harbour mole
+      ctx.fillStyle = '#d8c08a'; ctx.fillRect(x - 70, y - 56, 120, 60);
+      ctx.fillStyle = '#c4aa74'; ctx.fillRect(x + 20, y - 56, 30, 60);
+      for (let i = 0; i < 8; i++) { ctx.fillStyle = '#d8c08a'; ctx.fillRect(x - 70 + i * 15, y - 64, 9, 8); }
+      ctx.fillStyle = '#5a4a32';
+      ctx.beginPath(); ctx.arc(x - 10, y + 4, 12, Math.PI, 0); ctx.fill(); // gate
+      ctx.fillRect(x - 50, y - 40, 6, 10); ctx.fillRect(x + 28, y - 40, 6, 10);
+      // winged lion of St Mark relief
+      ctx.fillStyle = '#b39a64'; ctx.fillRect(x - 24, y - 50, 22, 14);
+      caption(ctx, 'ΚΟΥΛΕΣ', x - 10, y + 14);
+      break;
+    }
+    case 'lions': {
+      // Morosini fountain (Lions square)
+      ctx.fillStyle = '#cfc6b4'; ctx.beginPath(); ctx.ellipse(x, y, 52, 22, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#5BC8FF'; ctx.beginPath(); ctx.ellipse(x, y - 2, 40, 15, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#d8c08a';
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + 0.4;
+        const lx = x + Math.cos(a) * 18;
+        const ly = y - 10 + Math.sin(a) * 6;
+        ctx.beginPath(); ctx.arc(lx, ly, 6, 0, 7); ctx.fill();
+        ctx.fillRect(lx - 4, ly, 8, 8);
+      }
+      ctx.fillStyle = '#e8e2d4'; ctx.fillRect(x - 4, y - 34, 8, 24);
+      ctx.beginPath(); ctx.ellipse(x, y - 34, 14, 5, 0, 0, 7); ctx.fill();
+      caption(ctx, 'ΛΙΟΝΤΑΡΙΑ', x, y + 26);
+      break;
+    }
+    case 'stoneHouse': {
+      ctx.fillStyle = '#9b9286'; ctx.fillRect(x - 34, y - 40, 68, 46);
+      ctx.fillStyle = '#857c70';
+      for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) ctx.fillRect(x - 32 + i * 17 + (r % 2) * 8, y - 36 + r * 11, 12, 2);
+      ctx.fillStyle = '#5d5f66'; // slate roof
+      ctx.beginPath(); ctx.moveTo(x - 42, y - 38); ctx.lineTo(x, y - 66); ctx.lineTo(x + 42, y - 38); ctx.fill();
+      ctx.fillStyle = '#4a2f18'; ctx.fillRect(x - 7, y - 16, 14, 22);
+      caption(ctx, 'ΖΑΓΟΡΟΧΩΡΙ', x, y + 10);
+      break;
+    }
+    case 'monastery': {
+      ctx.fillStyle = '#c9bfae'; ctx.fillRect(x - 50, y - 50, 100, 56);
+      ctx.fillStyle = '#5d5f66';
+      ctx.beginPath(); ctx.moveTo(x - 56, y - 48); ctx.lineTo(x, y - 74); ctx.lineTo(x + 56, y - 48); ctx.fill();
+      ctx.fillStyle = '#c9bfae'; ctx.fillRect(x + 26, y - 104, 20, 56); // bell tower
+      ctx.fillStyle = '#5d5f66'; ctx.beginPath(); ctx.moveTo(x + 22, y - 104); ctx.lineTo(x + 36, y - 120); ctx.lineTo(x + 50, y - 104); ctx.fill();
+      ctx.fillStyle = '#071A4D'; ctx.fillRect(x + 32, y - 96, 8, 10);
+      caption(ctx, 'ΜΟΝΗ ΣΠΗΛΙΩΤΙΣΣΑΣ', x, y + 10);
+      break;
+    }
+    case 'refuge': {
+      ctx.fillStyle = '#7a5232'; ctx.fillRect(x - 36, y - 34, 72, 40);
+      ctx.fillStyle = '#E8202A';
+      ctx.beginPath(); ctx.moveTo(x - 44, y - 32); ctx.lineTo(x, y - 60); ctx.lineTo(x + 44, y - 32); ctx.fill();
+      ctx.fillStyle = '#FFD23F'; ctx.fillRect(x - 22, y - 22, 12, 10); ctx.fillRect(x + 10, y - 22, 12, 10);
+      caption(ctx, 'ΚΑΤΑΦΥΓΙΟ', x, y + 10);
+      break;
+    }
+    case 'summit': {
+      ctx.fillStyle = '#7a848e';
+      ctx.beginPath(); ctx.moveTo(x - 90, y + 10); ctx.lineTo(x, y - 130); ctx.lineTo(x + 90, y + 10); ctx.fill();
+      ctx.fillStyle = '#f4f7fb';
+      ctx.beginPath(); ctx.moveTo(x - 34, y - 77); ctx.lineTo(x, y - 130); ctx.lineTo(x + 34, y - 77); ctx.lineTo(x + 12, y - 88); ctx.lineTo(x - 8, y - 74); ctx.fill();
+      // Greek flag on the peak
+      ctx.fillStyle = '#333'; ctx.fillRect(x - 1, y - 160, 2, 32);
+      for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#1F5BFF'; ctx.fillRect(x + 1, y - 160 + i * 3.4, 26, 3.4); }
+      ctx.fillStyle = '#1F5BFF'; ctx.fillRect(x + 1, y - 160, 10, 10);
+      ctx.fillStyle = '#fff'; ctx.fillRect(x + 5, y - 160, 2, 10); ctx.fillRect(x + 1, y - 156, 10, 2);
+      caption(ctx, 'ΜΥΤΙΚΑΣ 2918 m', x, y + 14);
+      break;
+    }
+    case 'island': {
+      // Nisaki in Lake Pamvotida
+      ctx.fillStyle = '#3d7a45'; ctx.beginPath(); ctx.ellipse(x, y, 70, 30, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#2b5e33'; ctx.beginPath(); ctx.arc(x - 30, y - 8, 16, 0, 7); ctx.arc(x + 34, y - 4, 14, 0, 7); ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = '#f2ece0'; ctx.fillRect(x - 18 + i * 16, y - 18, 12, 12);
+        ctx.fillStyle = '#b5532e'; ctx.beginPath(); ctx.moveTo(x - 20 + i * 16, y - 18); ctx.lineTo(x - 12 + i * 16, y - 26); ctx.lineTo(x - 4 + i * 16, y - 18); ctx.fill();
+      }
+      caption(ctx, 'ΝΗΣΑΚΙ', x, y + 22);
+      break;
+    }
+    case 'castle': {
+      // Ioannina castle walls + Aslan Pasha mosque minaret
+      ctx.fillStyle = '#b8a888'; ctx.fillRect(x - 70, y - 30, 140, 36);
+      for (let i = 0; i < 9; i++) ctx.fillRect(x - 70 + i * 16, y - 38, 9, 8);
+      ctx.fillStyle = '#d9d2c2';
+      ctx.beginPath(); ctx.arc(x - 18, y - 30, 22, Math.PI, 0); ctx.fill(); // dome
+      ctx.fillRect(x + 22, y - 110, 10, 80); // minaret
+      ctx.beginPath(); ctx.moveTo(x + 20, y - 110); ctx.lineTo(x + 27, y - 132); ctx.lineTo(x + 34, y - 110); ctx.fill();
+      ctx.fillRect(x + 18, y - 86, 18, 4);
+      caption(ctx, 'ΚΑΣΤΡΟ', x, y + 10);
+      break;
+    }
+    default: break;
+  }
+  ctx.restore();
+}
+
+function drawStartArch(ctx) {
+  const y = sy(40);
+  if (y < -80 || y > H + 20) return;
+  const c = cx(40);
+  ctx.fillStyle = '#E8202A';
+  ctx.fillRect(c - TW / 2 - 18, y - 70, 12, 76);
+  ctx.fillRect(c + TW / 2 + 6, y - 70, 12, 76);
+  ctx.fillRect(c - TW / 2 - 18, y - 74, TW + 36, 30);
+  ctx.fillStyle = '#FFD23F'; ctx.font = '900 italic 16px Commissioner, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`START · ${g.t.name.toUpperCase()}`, c, y - 53);
 }
 
 function drawItem(ctx, kind, x, y) {
