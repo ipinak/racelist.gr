@@ -1,0 +1,617 @@
+<template>
+  <div class="turbo">
+    <header class="t-head">
+      <NuxtLink to="/" class="t-logo">RACELIST<span>»</span>GR</NuxtLink>
+      <span class="t-chip">TURBO RUN · ARCADE</span>    </header>
+
+    <div ref="stageEl" class="t-stage">
+      <canvas ref="canvasEl" class="t-canvas" :width="canvasW" :height="H" />
+
+      <!-- HUD -->
+      <div v-if="screen === 'race' || screen === 'countdown'" class="t-hud">
+        <div class="t-hud-row">
+          <span class="t-pill">POS {{ hud.pos }}/{{ hud.total }}</span>
+          <span class="t-pill">{{ fmtTime(hud.time) }}</span>
+          <span class="t-pill">{{ hud.km }} km</span>
+        </div>
+        <div class="t-bar">
+          <span>ΑΝΤΟΧΗ</span>
+          <i><b :style="{ width: hud.stamina + '%', background: hud.stamina < 25 ? '#E8202A' : '#FFD23F' }" /></i>
+        </div>
+        <div v-if="hud.boost" class="t-boost">GEL BOOST!</div>
+      </div>
+
+      <div v-if="screen === 'countdown'" class="t-count">{{ countdown > 0 ? countdown : 'GO!' }}</div>
+
+      <!-- Menu -->
+      <div v-if="screen === 'menu'" class="t-overlay">
+        <div class="t-chip">PRESS START · 2026</div>
+        <h1>Select stage</h1>
+        <div class="t-tracks">
+          <button
+            v-for="(t, i) in TRACKS"
+            :key="t.id"
+            class="t-tile"
+            :style="{ background: `linear-gradient(120deg, ${t.c1}, ${t.c2})` }"
+            @click="startRace(i)"
+          >
+            <div class="t-tile-top"><span>STAGE 0{{ i + 1 }}</span><span>{{ t.kind }}</span></div>
+            <div class="t-tile-name">{{ t.name }}</div>
+            <div class="t-tile-meta">
+              <span>{{ t.km }} km</span><span>↗ {{ t.elev }} m</span>
+              <span>PB {{ best[t.id] ? fmtTime(best[t.id]) : '--:--' }}</span>
+            </div>
+          </button>
+        </div>
+        <p class="t-help">
+          <b>Desktop:</b> WASD / βελάκια — πάνω για σπριντ, κάτω για φρένο.<br/>
+          <b>Κινητό:</b> joystick κάτω αριστερά.<br/>
+          💧 νερό = αντοχή · ⚡ gel = boost · απόφυγε πέτρες, κώνους και λακκούβες!
+        </p>
+      </div>
+
+      <!-- Finish -->
+      <div v-if="screen === 'finish'" class="t-overlay">
+        <div class="t-chip">FINISH!</div>
+        <h1>{{ result.pos === 1 ? 'Νίκη!' : `${result.pos}η θέση` }}</h1>
+        <p class="t-big">{{ fmtTime(result.time) }}</p>
+        <p v-if="result.pb" class="t-pb">NEW HI-SCORE!</p>
+        <div class="t-btns">
+          <button class="t-go" @click="startRace(trackIdx)">ΞΑΝΑ »</button>
+          <button class="t-go t-go-alt" @click="screen = 'menu'">STAGES</button>
+        </div>
+      </div>
+
+      <!-- Joystick (touch only) -->
+      <div
+        v-show="isTouch && screen === 'race'"
+        class="t-joy"
+        @touchstart.prevent="joyStart"
+        @touchmove.prevent="joyMove"
+        @touchend.prevent="joyEnd"
+        @touchcancel.prevent="joyEnd"
+      >
+        <div class="t-joy-knob" :style="{ transform: `translate(${knob.x}px, ${knob.y}px)` }" />
+      </div>
+    </div>
+
+    <footer class="t-foot">
+      <a href="https://techpals.eu" target="_blank" rel="noopener" class="t-credit">made by <b>techpals.eu</b></a>
+    </footer>
+  </div>
+</template>
+
+<script setup>
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+
+useHead({ title: 'Turbo Run — παιχνίδι τρεξίματος | racelist.gr' });
+
+let W = 480; // logical width follows the screen's aspect ratio (height stays 720)
+const canvasW = ref(W);
+const H = 720;
+const PLAYER_Y = H * 0.74;
+const TW = 170; // track width
+
+const TRACKS = [
+  {
+    id: 'zagori', name: 'Ζαγόρι 54K', kind: 'ΟΡΕΙΝΟΣ', km: 54, elev: 1240, len: 7000,
+    c1: '#1F5BFF', c2: '#E8202A', type: 'trail',
+    bg: '#2f6b3a', surface: '#a9794a', edge: '#6b4a2b',
+    curve: (d) => Math.sin(d / 420) * 110 + Math.sin(d / 157) * 35,
+    elevF: (d) => Math.sin(d / 900) * 120 + Math.sin(d / 330) * 40,
+    obstacles: ['rock', 'root', 'rock'], rivals: [228, 236, 244],
+  },
+  {
+    id: 'athens', name: 'Αθήνα 42K', kind: 'ΟΔΙΚΟΣ', km: 42.2, elev: 250, len: 8000,
+    c1: '#1F5BFF', c2: '#5BC8FF', type: 'road',
+    bg: '#8a8f99', surface: '#3b3f47', edge: '#ffffff',
+    curve: (d) => Math.sin(d / 900) * 60,
+    elevF: (d) => Math.min(d, 5200) * 0.03 - Math.max(0, d - 5200) * 0.05,
+    obstacles: ['cone', 'puddle', 'cone'], rivals: [250, 258, 266],
+  },
+  {
+    id: 'olympus', name: 'Όλυμπος 44K', kind: 'ΟΡΕΙΝΟΣ', km: 44, elev: 3200, len: 7500,
+    c1: '#0F3FB8', c2: '#1F5BFF', type: 'mountain',
+    bg: '#5c6670', surface: '#c9b48c', edge: '#e9eef5',
+    curve: (d) => Math.sin(d / 260) * 120 + Math.cos(d / 610) * 30,
+    elevF: (d) => Math.sin((d / 7500) * Math.PI) * 420 + Math.sin(d / 200) * 15,
+    obstacles: ['rock', 'snow', 'root'], rivals: [222, 230, 238],
+  },
+  {
+    id: 'ioannina', name: 'Ιωάννινα Lake Run', kind: 'ΛΙΜΝΗ', km: 21.1, elev: 40, len: 6000,
+    c1: '#0F3FB8', c2: '#5BC8FF', type: 'trail', water: '#2f7fb8',
+    bg: '#3d7a45', surface: '#c2a878', edge: '#e8dcc8',
+    curve: (d) => Math.sin(d / 700) * 70 + Math.sin(d / 230) * 20,
+    elevF: (d) => Math.sin(d / 500) * 6,
+    obstacles: ['root', 'puddle', 'rock'], rivals: [240, 248, 256],
+  },
+  {
+    id: 'thessaloniki', name: 'Θεσσαλονίκη 10K', kind: 'ΟΔΙΚΟΣ', km: 10, elev: 15, len: 4500,
+    c1: '#E8202A', c2: '#FFD23F', type: 'road', water: '#1F5BFF',
+    bg: '#9aa0aa', surface: '#3b3f47', edge: '#ffffff',
+    curve: (d) => Math.sin(d / 1100) * 40,
+    elevF: (d) => Math.sin(d / 700) * 3,
+    obstacles: ['cone', 'puddle', 'cone'], rivals: [262, 270, 278],
+  },
+  {
+    id: 'heraklion', name: 'Ηράκλειο 21K', kind: 'ΗΜΙΜΑΡΑΘΩΝΙΟΣ', km: 21.1, elev: 150, len: 6000,
+    c1: '#E8202A', c2: '#1F5BFF', type: 'road',
+    bg: '#c4a97a', surface: '#45484f', edge: '#ffffff',
+    curve: (d) => Math.sin(d / 600) * 70 + Math.cos(d / 250) * 15,
+    elevF: (d) => Math.sin(d / 1200) * 50 + Math.sin(d / 380) * 12,
+    obstacles: ['cone', 'rock', 'cone'], rivals: [244, 252, 260],
+  },
+];
+
+const canvasEl = ref(null);
+const stageEl = ref(null);
+const screen = ref('menu');
+const countdown = ref(3);
+const trackIdx = ref(0);
+const isTouch = ref(false);
+const knob = reactive({ x: 0, y: 0 });
+const hud = reactive({ pos: 1, total: 4, time: 0, km: '0.0', stamina: 100, boost: false });
+const result = reactive({ pos: 1, time: 0, pb: false });
+const best = reactive({});
+
+const keys = new Set();
+const joy = { x: 0, y: 0, id: null, cx: 0, cy: 0 };
+let g = null;
+let raf = 0;
+let last = 0;
+
+function fmtTime(t) {
+  const m = Math.floor(t / 60);
+  const s = (t % 60).toFixed(1).padStart(4, '0');
+  return `${m}:${s}`;
+}
+
+function rng(seed) {
+  let s = seed;
+  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+}
+
+function startRace(i) {
+  trackIdx.value = i;
+  const t = TRACKS[i];
+  const r = rng(1234 + i * 77 + Math.floor(Math.random() * 1000));
+  const items = [];
+  for (let d = 400; d < t.len - 150; d += 70 + r() * 90) {
+    const roll = r();
+    const kind = roll < 0.12 ? 'water' : roll < 0.19 ? 'gel' : t.obstacles[Math.floor(r() * 3)];
+    items.push({ d, x: (r() - 0.5) * (TW - 40), kind, hit: false });
+  }
+  const colors = ['#1F5BFF', '#5BC8FF', '#FFD23F'];
+  g = {
+    t,
+    items,
+    time: 0,
+    player: { d: 0, x: 0, speed: 0, stamina: 100, stun: 0, boost: 0, phase: 0 },
+    rivals: t.rivals.map((sp, k) => ({ d: 0, x: (k - 1) * 45 - 10, base: sp, phase: k, color: colors[k], wob: r() * 10 })),
+    particles: [],
+  };
+  g.player.x = 50;
+  screen.value = 'countdown';
+  countdown.value = 3;
+  const tick = () => {
+    if (screen.value !== 'countdown') return;
+    countdown.value -= 1;
+    if (countdown.value < 0) screen.value = 'race';
+    else setTimeout(tick, 700);
+  };
+  setTimeout(tick, 700);
+}
+
+function slopeAt(d) {
+  return (g.t.elevF(d + 10) - g.t.elevF(d - 10)) / 20; // rise per unit
+}
+
+function update(dt) {
+  const p = g.player;
+  const t = g.t;
+  let ix = joy.x;
+  let iy = joy.y;
+  if (keys.has('a') || keys.has('arrowleft')) ix = -1;
+  if (keys.has('d') || keys.has('arrowright')) ix = 1;
+  if (keys.has('w') || keys.has('arrowup')) iy = -1;
+  if (keys.has('s') || keys.has('arrowdown')) iy = 1;
+
+  const racing = screen.value === 'race';
+  if (racing) g.time += dt;
+
+  // target speed
+  let target = 230;
+  const sprint = iy < -0.3 && p.stamina > 0;
+  if (sprint) { target = 230 + 120 * -iy; p.stamina = Math.max(0, p.stamina - 22 * dt * -iy); }
+  else { p.stamina = Math.min(100, p.stamina + 6 * dt); }
+  if (iy > 0.3) target = 230 - 120 * iy;
+  if (p.stamina <= 0) target = Math.min(target, 180);
+  const slope = slopeAt(p.d);
+  target *= Math.max(0.55, Math.min(1.3, 1 - slope * 2.2));
+  const off = Math.abs(p.x - 0) > TW / 2 - 10;
+  if (off) target *= 0.5;
+  if (p.boost > 0) { target += 140; p.boost -= dt; }
+  if (p.stun > 0) { target = 50; p.stun -= dt; }
+  if (!racing) target = 0;
+  p.speed += (target - p.speed) * Math.min(1, dt * 3);
+  p.d += p.speed * dt;
+  p.x += ix * 260 * dt;
+  p.x = Math.max(-TW / 2 - 60, Math.min(TW / 2 + 60, p.x));
+  p.phase += p.speed * dt * 0.06;
+
+  // rivals
+  for (const rv of g.rivals) {
+    if (!racing) continue;
+    const s = slopeAt(rv.d);
+    const v = rv.base * Math.max(0.55, Math.min(1.3, 1 - s * 2.2)) * (1 + Math.sin(g.time * 0.7 + rv.wob) * 0.06);
+    rv.d += v * dt;
+    rv.x = Math.sin(g.time * 0.5 + rv.wob) * 40 + (rv.phase - 1) * 30;
+    rv.phase2 = (rv.phase2 || 0) + v * dt * 0.06;
+  }
+
+  // collisions
+  for (const it of g.items) {
+    if (it.hit) continue;
+    const dy = it.d - p.d;
+    if (Math.abs(dy) < 16 && Math.abs(it.x - p.x) < 22) {
+      it.hit = true;
+      if (it.kind === 'water') { p.stamina = Math.min(100, p.stamina + 40); burst(it, '#5BC8FF'); }
+      else if (it.kind === 'gel') { p.boost = 2.2; burst(it, '#FFD23F'); }
+      else if (it.kind === 'puddle') { p.speed *= 0.6; burst(it, '#5BC8FF'); }
+      else if (p.boost <= 0) { p.stun = 0.7; burst(it, '#E8202A'); }
+    }
+  }
+  for (const pa of g.particles) { pa.life -= dt; pa.x += pa.vx * dt; pa.d += pa.vd * dt; }
+  g.particles = g.particles.filter((pa) => pa.life > 0);
+
+  // HUD
+  const all = [p.d, ...g.rivals.map((r) => r.d)];
+  hud.pos = all.filter((d) => d > p.d).length + 1;
+  hud.total = all.length;
+  hud.time = g.time;
+  hud.km = Math.min(t.km, (p.d / t.len) * t.km).toFixed(1);
+  hud.stamina = Math.round(p.stamina);
+  hud.boost = p.boost > 0;
+
+  if (racing && p.d >= t.len) {
+    screen.value = 'finish';
+    result.pos = hud.pos;
+    result.time = g.time;
+    result.pb = !best[t.id] || g.time < best[t.id];
+    if (result.pb) {
+      best[t.id] = g.time;
+      try { localStorage.setItem('turbo-run-best', JSON.stringify(best)); } catch { /* ignore */ }
+    }
+  }
+}
+
+function burst(it, color) {
+  for (let i = 0; i < 10; i++) {
+    g.particles.push({ x: it.x, d: it.d, vx: (Math.random() - 0.5) * 200, vd: (Math.random() - 0.5) * 200, life: 0.5, color });
+  }
+}
+
+// ---------- drawing ----------
+const sy = (d) => PLAYER_Y - (d - g.player.d);
+const cx = (d) => W / 2 + g.t.curve(d) - g.t.curve(g.player.d) * 0.6;
+
+function draw(ctx) {
+  const t = g.t;
+  const p = g.player;
+  ctx.fillStyle = t.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // scenery (deterministic per world slot)
+  const step = 46;
+  const base = Math.floor((p.d - 300) / step) * step;
+  for (let d = base; d < p.d + H; d += step) {
+    const y = sy(d);
+    const h = Math.abs(Math.sin(d * 12.9898) * 43758.5453) % 1;
+    for (const side of [-1, 1]) {
+      const x = cx(d) + side * (TW / 2 + 40 + h * 120);
+      if (t.water && side === -1) {
+        // waterfront: ripples and the odd boat
+        ctx.fillStyle = '#ffffff55';
+        ctx.fillRect(x - 14, y, 28, 3);
+        if (h > 0.8) {
+          ctx.fillStyle = '#fff'; ctx.fillRect(x - 14, y - 6, 28, 10);
+          ctx.fillStyle = '#E8202A'; ctx.beginPath(); ctx.moveTo(x, y - 26); ctx.lineTo(x + 12, y - 8); ctx.lineTo(x, y - 8); ctx.fill();
+        }
+      } else if (t.type === 'road') {
+        ctx.fillStyle = ['#cfd6e4', '#e8dcc8', '#b9c8ee'][Math.floor(h * 3)];
+        ctx.fillRect(x - 22, y - 20, 44, 40);
+        ctx.fillStyle = '#071A4D33';
+        ctx.fillRect(x - 22, y + 12, 44, 8);
+      } else if (t.type === 'trail') {
+        ctx.fillStyle = '#1d4a27';
+        ctx.beginPath(); ctx.arc(x, y, 16 + h * 10, 0, 7); ctx.fill();
+        ctx.fillStyle = '#3f8a4c';
+        ctx.beginPath(); ctx.arc(x - 4, y - 4, 9 + h * 6, 0, 7); ctx.fill();
+      } else {
+        ctx.fillStyle = h > 0.5 ? '#e9eef5' : '#7a848e';
+        ctx.beginPath(); ctx.moveTo(x, y - 22); ctx.lineTo(x + 20, y + 14); ctx.lineTo(x - 20, y + 14); ctx.fill();
+      }
+    }
+  }
+
+  // track strips
+  for (let y = -8; y < H + 8; y += 6) {
+    const d = p.d + (PLAYER_Y - y);
+    const c = cx(d);
+    if (t.water) {
+      ctx.fillStyle = t.water;
+      ctx.fillRect(0, y, c - TW / 2 - 30, 7);
+    }
+    ctx.fillStyle = t.edge;
+    if (t.type === 'road') ctx.fillStyle = Math.floor(d / 30) % 2 ? '#E8202A' : '#fff';
+    ctx.fillRect(c - TW / 2 - 8, y, TW + 16, 7);
+    ctx.fillStyle = t.surface;
+    ctx.fillRect(c - TW / 2, y, TW, 7);
+    if (t.type === 'road' && Math.floor(d / 40) % 2) {
+      ctx.fillStyle = '#FFD23F';
+      ctx.fillRect(c - 2, y, 4, 7);
+    }
+    if (t.type !== 'road' && (Math.floor(d * 7.3) % 13) === 0) {
+      ctx.fillStyle = '#00000022';
+      ctx.fillRect(c + ((d * 31) % TW) - TW / 2, y, 6, 4);
+    }
+  }
+
+  // finish line
+  const fy = sy(t.len);
+  if (fy > -20 && fy < H) {
+    const c = cx(t.len);
+    for (let i = 0; i < 12; i++) {
+      for (let j = 0; j < 2; j++) {
+        ctx.fillStyle = (i + j) % 2 ? '#fff' : '#071A4D';
+        ctx.fillRect(c - TW / 2 + (i * TW) / 12, fy + j * 10, TW / 12 + 1, 10);
+      }
+    }
+  }
+
+  // items
+  for (const it of g.items) {
+    if (it.hit) continue;
+    const y = sy(it.d);
+    if (y < -30 || y > H + 30) continue;
+    drawItem(ctx, it.kind, cx(it.d) + it.x, y);
+  }
+
+  // runners (sorted back to front)
+  const runners = [
+    ...g.rivals.map((r) => ({ d: r.d, x: r.x, color: r.color, phase: r.phase2 || 0 })),
+    { d: p.d, x: p.x, color: '#E8202A', phase: p.phase, me: true },
+  ].sort((a, b) => b.d - a.d);
+  for (const r of runners) {
+    const y = sy(r.d);
+    if (y < -40 || y > H + 40) continue;
+    drawRunner(ctx, cx(r.d) + r.x, y, r.color, r.phase, r.me);
+  }
+
+  for (const pa of g.particles) {
+    ctx.globalAlpha = pa.life * 2;
+    ctx.fillStyle = pa.color;
+    ctx.fillRect(cx(pa.d) + pa.x - 3, sy(pa.d) - 3, 6, 6);
+  }
+  ctx.globalAlpha = 1;
+
+  // speed lines when boosting
+  if (p.boost > 0) {
+    ctx.fillStyle = '#ffffff88';
+    for (let i = 0; i < 10; i++) {
+      const x = (i * 53 + g.time * 900) % W;
+      ctx.fillRect(x, (i * 97 + g.time * 1400) % H, 3, 50);
+    }
+  }
+
+  drawProfile(ctx);
+}
+
+function drawItem(ctx, kind, x, y) {
+  ctx.save();
+  if (kind === 'rock') {
+    ctx.fillStyle = '#6f6f6f'; ctx.beginPath(); ctx.ellipse(x, y, 16, 12, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#9a9a9a'; ctx.beginPath(); ctx.ellipse(x - 4, y - 4, 7, 5, 0, 0, 7); ctx.fill();
+  } else if (kind === 'root') {
+    ctx.strokeStyle = '#4a2f18'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x - 22, y + 3); ctx.quadraticCurveTo(x, y - 10, x + 22, y + 4); ctx.stroke();
+  } else if (kind === 'cone') {
+    ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.moveTo(x, y - 16); ctx.lineTo(x + 11, y + 10); ctx.lineTo(x - 11, y + 10); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(x - 6, y - 3, 12, 4);
+  } else if (kind === 'puddle') {
+    ctx.fillStyle = '#5BC8FF99'; ctx.beginPath(); ctx.ellipse(x, y, 24, 10, 0, 0, 7); ctx.fill();
+  } else if (kind === 'snow') {
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x, y, 20, 11, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#cfe3f5'; ctx.beginPath(); ctx.ellipse(x + 4, y + 2, 10, 5, 0, 0, 7); ctx.fill();
+  } else {
+    const water = kind === 'water';
+    const bob = Math.sin(g.time * 6 + x) * 3;
+    ctx.fillStyle = water ? '#5BC8FF' : '#FFD23F';
+    ctx.strokeStyle = '#071A4D'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y + bob, 14, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#071A4D'; ctx.font = '900 italic 12px Commissioner, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(water ? 'H₂O' : '⚡', x, y + bob + 4);
+  }
+  ctx.restore();
+}
+
+function drawRunner(ctx, x, y, color, phase, me) {
+  const sw = Math.sin(phase) * 9;
+  ctx.fillStyle = '#00000033';
+  ctx.beginPath(); ctx.ellipse(x, y + 16, 14, 5, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#071A4D'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 5, y + 2); ctx.lineTo(x - 6, y + 14 + sw * 0.4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 5, y + 2); ctx.lineTo(x + 6, y + 14 - sw * 0.4); ctx.stroke();
+  ctx.strokeStyle = '#f1c27d'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(x - 10, y - 4); ctx.lineTo(x - 13, y + 4 - sw * 0.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 10, y - 4); ctx.lineTo(x + 13, y + 4 + sw * 0.6); ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(x - 11, y - 10, 22, 16, 5); ctx.fill();
+  ctx.fillStyle = '#f1c27d';
+  ctx.beginPath(); ctx.arc(x, y - 15, 7, 0, 7); ctx.fill();
+  if (me) {
+    ctx.fillStyle = '#FFD23F'; ctx.font = '900 italic 9px Commissioner, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('YOU', x, y + 1);
+    ctx.beginPath(); ctx.moveTo(x - 6, y - 34); ctx.lineTo(x + 6, y - 34); ctx.lineTo(x, y - 26); ctx.fill();
+  }
+}
+
+function drawProfile(ctx) {
+  const t = g.t;
+  const x0 = W - 150;
+  const y0 = 92;
+  const w = 136;
+  const h = 46;
+  ctx.fillStyle = '#071A4DCC';
+  ctx.fillRect(x0 - 6, y0 - 6, w + 12, h + 24);
+  let mn = Infinity;
+  let mx = -Infinity;
+  const pts = [];
+  for (let i = 0; i <= 60; i++) {
+    const e = t.elevF((i / 60) * t.len);
+    pts.push(e); mn = Math.min(mn, e); mx = Math.max(mx, e);
+  }
+  const ey = (e) => y0 + h - ((e - mn) / (mx - mn || 1)) * h;
+  ctx.fillStyle = '#1F5BFF';
+  ctx.beginPath(); ctx.moveTo(x0, y0 + h);
+  pts.forEach((e, i) => ctx.lineTo(x0 + (i / 60) * w, ey(e)));
+  ctx.lineTo(x0 + w, y0 + h); ctx.fill();
+  const prog = Math.min(1, g.player.d / t.len);
+  ctx.fillStyle = '#E8202A';
+  ctx.beginPath(); ctx.arc(x0 + prog * w, ey(t.elevF(g.player.d)), 5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#FFD23F'; ctx.font = '900 italic 11px Commissioner, sans-serif'; ctx.textAlign = 'left';
+  const s = slopeAt(g.player.d);
+  ctx.fillText(s > 0.05 ? '▲ ΑΝΗΦΟΡΑ' : s < -0.05 ? '▼ ΚΑΤΗΦΟΡΑ' : '— ΕΠΙΠΕΔΟ', x0, y0 + h + 14);
+}
+
+function drawIdle(ctx) {
+  const grd = ctx.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, '#071A4D'); grd.addColorStop(0.6, '#1F5BFF'); grd.addColorStop(1, '#5BC8FF');
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff55';
+  const now = performance.now() / 1000;
+  for (let i = 0; i < 12; i++) {
+    const w = 80 + (i % 4) * 60;
+    const x = W - ((now * (300 + (i % 5) * 120) + i * 90) % (W + w * 2));
+    ctx.fillRect(x, H * (0.08 + i * 0.07), w, 4);
+  }
+}
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  last = now;
+  const ctx = canvasEl.value?.getContext('2d');
+  if (ctx) {
+    if (g && screen.value !== 'menu') {
+      if (screen.value !== 'finish') update(dt);
+      draw(ctx);
+    } else drawIdle(ctx);
+  }
+  raf = requestAnimationFrame(loop);
+}
+
+// ---------- input ----------
+const GAME_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
+function onKey(e) {
+  const k = e.key.toLowerCase();
+  if (!GAME_KEYS.includes(k)) return;
+  if (screen.value === 'race' || screen.value === 'countdown') e.preventDefault();
+  if (e.type === 'keydown') keys.add(k); else keys.delete(k);
+}
+
+const JOY_R = 50;
+function joyStart(e) {
+  const touch = e.changedTouches[0];
+  const rect = e.currentTarget.getBoundingClientRect();
+  joy.id = touch.identifier;
+  joy.cx = rect.left + rect.width / 2;
+  joy.cy = rect.top + rect.height / 2;
+  joyMove(e);
+}
+function joyMove(e) {
+  for (const touch of e.changedTouches) {
+    if (touch.identifier !== joy.id) continue;
+    let dx = touch.clientX - joy.cx;
+    let dy = touch.clientY - joy.cy;
+    const len = Math.hypot(dx, dy);
+    if (len > JOY_R) { dx = (dx / len) * JOY_R; dy = (dy / len) * JOY_R; }
+    knob.x = dx; knob.y = dy;
+    joy.x = dx / JOY_R; joy.y = dy / JOY_R;
+  }
+}
+function joyEnd(e) {
+  for (const touch of e.changedTouches) {
+    if (touch.identifier !== joy.id) continue;
+    joy.id = null; joy.x = 0; joy.y = 0; knob.x = 0; knob.y = 0;
+  }
+}
+
+function onResize() {
+  const el = stageEl.value;
+  if (!el) return;
+  const aspect = el.clientWidth / Math.max(1, el.clientHeight);
+  W = Math.round(Math.max(360, Math.min(1280, H * aspect)));
+  canvasW.value = W;
+}
+
+let prevOverflow = '';
+onMounted(() => {
+  prevOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  onResize();
+  window.addEventListener('resize', onResize);
+  isTouch.value = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  try { Object.assign(best, JSON.parse(localStorage.getItem('turbo-run-best') || '{}')); } catch { /* ignore */ }
+  window.addEventListener('keydown', onKey);
+  window.addEventListener('keyup', onKey);
+  raf = requestAnimationFrame(loop);
+});
+onBeforeUnmount(() => {
+  cancelAnimationFrame(raf);
+  document.body.style.overflow = prevOverflow;
+  window.removeEventListener('resize', onResize);
+  window.removeEventListener('keydown', onKey);
+  window.removeEventListener('keyup', onKey);
+});
+</script>
+
+<style scoped>
+.turbo { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; font-family: Commissioner, system-ui, sans-serif; color: #fff; background: #071A4D; overflow: hidden; }
+.t-head { flex: none; width: 100%; box-sizing: border-box; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.t-logo { color: #fff; text-decoration: none; font-weight: 900; font-style: italic; font-size: 26px; letter-spacing: -1px; }
+.t-logo span { color: #FFD23F; }
+.t-foot { flex: none; padding: 6px 20px; text-align: center; }
+.t-credit { color: #B9C8EE; font-size: 13px; text-decoration: none; }
+.t-credit b { color: #fff; }
+.t-credit:hover b { color: #FFD23F; }
+.t-chip { display: inline-block; background: #FFD23F; color: #071A4D; font-weight: 900; font-style: italic; font-size: 13px; letter-spacing: 2px; padding: 6px 14px; transform: skewX(-12deg); }
+.t-stage { position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.t-canvas { width: 100%; height: 100%; display: block; }
+.t-hud { position: absolute; inset: 10px 10px auto 10px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.t-hud-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.t-pill { background: #E8202A; font-weight: 900; font-style: italic; font-size: 14px; padding: 5px 10px; transform: skewX(-12deg); }
+.t-bar { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 11px; width: 55%; }
+.t-bar i { flex: 1; height: 10px; background: rgba(255, 255, 255, .25); border-radius: 999px; overflow: hidden; }
+.t-bar b { display: block; height: 100%; transition: width .2s; }
+.t-boost { align-self: flex-start; color: #071A4D; background: #FFD23F; font-weight: 900; font-style: italic; padding: 4px 10px; transform: skewX(-12deg); animation: pulse .3s infinite alternate; }
+@keyframes pulse { to { transform: skewX(-12deg) scale(1.08); } }
+.t-count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 120px; font-weight: 900; font-style: italic; color: #FFD23F; text-shadow: 6px 6px 0 #E8202A; pointer-events: none; }
+.t-overlay { position: absolute; inset: 0; padding: 22px max(22px, calc(50% - 480px)); display: flex; flex-direction: column; justify-content: safe center; gap: 14px; overflow-y: auto; scrollbar-width: none; background: rgba(7, 26, 77, .55); }
+.t-overlay::-webkit-scrollbar { display: none; }
+.t-overlay h1 { margin: 0; font-size: 44px; line-height: .95; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -1px; }
+.t-tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.t-tile { font: inherit; color: #fff; text-align: left; border: 0; cursor: pointer; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 6px 6px 0 #FFD23F; transition: transform .15s; }
+.t-tile:hover, .t-tile:focus-visible { transform: skewX(-8deg) translateX(6px); }
+.t-tile-top { display: flex; justify-content: space-between; font-weight: 900; font-style: italic; font-size: 12px; letter-spacing: 2px; }
+.t-tile-name { font-weight: 900; font-style: italic; font-size: 26px; text-transform: uppercase; line-height: 1; }
+.t-tile-meta { display: flex; gap: 14px; font-weight: 700; font-size: 14px; }
+.t-help { margin: 0; font-size: 13px; line-height: 1.5; color: #B9C8EE; }
+.t-help b { color: #fff; }
+.t-big { margin: 0; font-size: 56px; font-weight: 900; font-style: italic; color: #FFD23F; }
+.t-pb { margin: 0; font-weight: 900; font-style: italic; color: #071A4D; background: #FFD23F; align-self: flex-start; padding: 4px 12px; transform: skewX(-12deg); }
+.t-btns { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+.t-go { font: inherit; font-weight: 900; font-style: italic; font-size: 20px; color: #fff; background: #E8202A; border: 0; padding: 16px 28px; transform: skewX(-12deg); box-shadow: 6px 6px 0 #FFD23F; cursor: pointer; }
+.t-go-alt { background: #1F5BFF; }
+.t-joy { position: absolute; left: 22px; bottom: 22px; width: 120px; height: 120px; border-radius: 50%; background: rgba(7, 26, 77, .45); border: 3px solid #FFD23F; display: grid; place-items: center; touch-action: none; }
+.t-joy-knob { width: 52px; height: 52px; border-radius: 50%; background: #E8202A; border: 3px solid #fff; box-shadow: 3px 3px 0 #FFD23F; pointer-events: none; }
+</style>
