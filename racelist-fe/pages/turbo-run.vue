@@ -48,6 +48,10 @@
           <b>Κινητό:</b> joystick κάτω αριστερά.<br/>
           💧 νερό = αντοχή · ⚡ gel = boost · απόφυγε πέτρες, κώνους και λακκούβες!
         </p>
+        <div class="t-share">
+          <button class="t-share-btn" @click="share('native', 'menu')">📣 Μοιράσου το παιχνίδι</button>
+          <span v-if="copied" class="t-copied">Το link αντιγράφηκε!</span>
+        </div>
       </div>
 
       <!-- Finish -->
@@ -59,6 +63,14 @@
         <div class="t-btns">
           <button class="t-go" @click="startRace(trackIdx)">ΞΑΝΑ »</button>
           <button class="t-go t-go-alt" @click="screen = 'menu'">STAGES</button>
+        </div>
+        <div class="t-share">
+          <span>Προκάλεσε τους φίλους σου:</span>
+          <button class="t-share-btn" @click="share('native', 'finish')">📣 Share</button>
+          <a class="t-share-btn" :href="waLink" target="_blank" rel="noopener" @click="share('whatsapp', 'finish', true)">WhatsApp</a>
+          <a class="t-share-btn" :href="fbLink" target="_blank" rel="noopener" @click="share('facebook', 'finish', true)">Facebook</a>
+          <a class="t-share-btn" :href="xLink" target="_blank" rel="noopener" @click="share('x', 'finish', true)">X</a>
+          <span v-if="copied" class="t-copied">Το link αντιγράφηκε!</span>
         </div>
       </div>
 
@@ -82,9 +94,49 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 
-useHead({ title: 'Turbo Run — παιχνίδι τρεξίματος | racelist.gr' });
+const PAGE_TITLE = 'Turbo Run — παιχνίδι τρεξίματος | racelist.gr';
+const PAGE_DESC = 'Τρέξε σε 6 ελληνικές διαδρομές, απόφυγε εμπόδια και κέρδισε τους αντιπάλους. Δωρεάν arcade παιχνίδι από το racelist.gr.';
+useSeoMeta({
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
+  ogTitle: 'Turbo Run — μπορείς να με κερδίσεις;',
+  ogDescription: PAGE_DESC,
+  twitterCard: 'summary',
+});
+
+// ---------- analytics (GA via nuxt-gtag; respects the site's consent mode) ----------
+const { gtag } = useGtag();
+function track(event, params = {}) {
+  try { gtag('event', event, { game: 'turbo_run', ...params }); } catch { /* ignore */ }
+}
+
+// ---------- sharing ----------
+const GAME_URL = 'https://racelist.gr/turbo-run';
+const copied = ref(false);
+const shareText = computed(() => {
+  const t = TRACKS[trackIdx.value];
+  return `Έτρεξα ${t.name} στο Turbo Run σε ${fmtTime(result.time)} (${result.pos}η θέση)! Μπορείς καλύτερα; 🏃‍♂️`;
+});
+const waLink = computed(() => `https://wa.me/?text=${encodeURIComponent(`${shareText.value} ${GAME_URL}`)}`);
+const fbLink = computed(() => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(GAME_URL)}`);
+const xLink = computed(() => `https://x.com/intent/post?text=${encodeURIComponent(shareText.value)}&url=${encodeURIComponent(GAME_URL)}`);
+
+async function share(method, from, linkOnly = false) {
+  track('share', { method, content_type: 'game', item_id: 'turbo_run', from, track: TRACKS[trackIdx.value].id });
+  if (linkOnly) return;
+  const text = from === 'finish' ? shareText.value : 'Παίξε Turbo Run στο racelist.gr 🏃‍♂️';
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Turbo Run', text, url: GAME_URL }); } catch { /* cancelled */ }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(`${text} ${GAME_URL}`);
+    copied.value = true;
+    setTimeout(() => (copied.value = false), 2500);
+  } catch { /* ignore */ }
+}
 
 let W = 480; // logical width follows the screen's aspect ratio (height stays 720)
 const canvasW = ref(W);
@@ -157,6 +209,8 @@ const best = reactive({});
 const keys = new Set();
 const joy = { x: 0, y: 0, id: null, cx: 0, cy: 0 };
 let g = null;
+let racesStarted = 0;
+let racesFinished = 0;
 let raf = 0;
 let last = 0;
 
@@ -189,8 +243,12 @@ function startRace(i) {
     player: { d: 0, x: 0, speed: 0, stamina: 100, stun: 0, boost: 0, phase: 0 },
     rivals: t.rivals.map((sp, k) => ({ d: 0, x: (k - 1) * 45 - 10, base: sp, phase: k, color: colors[k], wob: r() * 10 })),
     particles: [],
+    hits: 0,
+    pickups: 0,
   };
   g.player.x = 50;
+  racesStarted += 1;
+  track('game_start', { track: t.id, attempt: racesStarted, input: isTouch.value ? 'touch' : 'keyboard' });
   screen.value = 'countdown';
   countdown.value = 3;
   const tick = () => {
@@ -255,6 +313,7 @@ function update(dt) {
     const dy = it.d - p.d;
     if (Math.abs(dy) < 16 && Math.abs(it.x - p.x) < 22) {
       it.hit = true;
+      if (it.kind === 'water' || it.kind === 'gel') g.pickups += 1; else g.hits += 1;
       if (it.kind === 'water') { p.stamina = Math.min(100, p.stamina + 40); burst(it, '#5BC8FF'); }
       else if (it.kind === 'gel') { p.boost = 2.2; burst(it, '#FFD23F'); }
       else if (it.kind === 'puddle') { p.speed *= 0.6; burst(it, '#5BC8FF'); }
@@ -278,6 +337,15 @@ function update(dt) {
     result.pos = hud.pos;
     result.time = g.time;
     result.pb = !best[t.id] || g.time < best[t.id];
+    racesFinished += 1;
+    track('game_finish', {
+      track: t.id,
+      position: result.pos,
+      time_sec: Math.round(g.time * 10) / 10,
+      new_pb: result.pb,
+      obstacles_hit: g.hits,
+      pickups: g.pickups,
+    });
     if (result.pb) {
       best[t.id] = g.time;
       try { localStorage.setItem('turbo-run-best', JSON.stringify(best)); } catch { /* ignore */ }
@@ -567,6 +635,10 @@ onMounted(() => {
   raf = requestAnimationFrame(loop);
 });
 onBeforeUnmount(() => {
+  if (g && (screen.value === 'race' || screen.value === 'countdown')) {
+    track('game_quit', { track: g.t.id, progress_pct: Math.round((g.player.d / g.t.len) * 100) });
+  }
+  track('game_session_end', { races_started: racesStarted, races_finished: racesFinished });
   cancelAnimationFrame(raf);
   document.body.style.overflow = prevOverflow;
   window.removeEventListener('resize', onResize);
@@ -612,6 +684,10 @@ onBeforeUnmount(() => {
 .t-btns { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
 .t-go { font: inherit; font-weight: 900; font-style: italic; font-size: 20px; color: #fff; background: #E8202A; border: 0; padding: 16px 28px; transform: skewX(-12deg); box-shadow: 6px 6px 0 #FFD23F; cursor: pointer; }
 .t-go-alt { background: #1F5BFF; }
+.t-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: #B9C8EE; }
+.t-share-btn { font: inherit; font-weight: 900; font-style: italic; font-size: 13px; color: #071A4D; background: #FFD23F; border: 0; padding: 7px 12px; transform: skewX(-12deg); text-decoration: none; cursor: pointer; }
+.t-share-btn:hover { background: #fff; }
+.t-copied { color: #FFD23F; font-weight: 700; }
 .t-joy { position: absolute; left: 22px; bottom: 22px; width: 120px; height: 120px; border-radius: 50%; background: rgba(7, 26, 77, .45); border: 3px solid #FFD23F; display: grid; place-items: center; touch-action: none; }
 .t-joy-knob { width: 52px; height: 52px; border-radius: 50%; background: #E8202A; border: 3px solid #fff; box-shadow: 3px 3px 0 #FFD23F; pointer-events: none; }
 </style>
