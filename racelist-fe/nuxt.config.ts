@@ -63,7 +63,7 @@ export default defineNuxtConfig({
         '/race-time-predictor/',
         '/shoe-cost-tracker/',
         '/tools-for-runners/',
-        '/turbo-run',
+        '/turbo-run/',
         
         '/agwnes/',
         '/agwnes/kalentari-agwnwn-febrouarios-2025/',
