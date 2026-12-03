@@ -692,6 +692,7 @@ export default defineNuxtConfig({
         '/agwnas/8o-aligkari-run-2026/',
         '/agwnas/5os-lake-plastiras-trail-2027/',
         '/agwnas/exit-hero-25-26-27-mvp-tv/',
+        '/agwnas/2oi-oreinoi-agones-thryptis-lasithiou-2027/',
       ],
     },
   },
