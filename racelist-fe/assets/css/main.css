@@ -111,3 +111,93 @@ body {
 .prose-review li {
   margin-bottom: 0.5rem;
 }
+
+/* ------------------------------------------------------------------
+   Christmas theme (seasonal, opt-in/out).
+   Everything is scoped to html.theme-xmas, so with the class absent the
+   site is untouched. Toggled by components/XmasToggle.vue; on by default
+   in December (composables/useXmasTheme.js).
+   Palette from design-explorations "Χριστουγεννιάτικο" mockup.
+   ------------------------------------------------------------------ */
+html.theme-xmas {
+  --color-ink: #0f3b2e;
+  --color-paper: #fff8ee;
+  --color-paper-dim: #f3e9d8;
+  --color-blue: #c8102e;
+  --color-blue-deep: #7e0a1d;
+  --color-sky: #2e8b57;
+  --color-flag: #f2c14e;
+  --color-line: #e6d8c0;
+  --color-grey: #4a5f55;
+  --color-trail: #8a5a16;
+}
+
+/* Decorations: hidden unless the theme is on. */
+.xmas-decor,
+.xmas-stripe {
+  display: none;
+}
+html.theme-xmas .xmas-decor,
+html.theme-xmas .xmas-stripe {
+  display: block;
+}
+
+.xmas-stripe {
+  height: 10px;
+  background: repeating-linear-gradient(
+    135deg,
+    #c8102e 0 20px,
+    #fff8ee 20px 40px
+  );
+}
+
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 40;
+}
+.xmas-flake {
+  position: absolute;
+  top: -20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 2px rgba(15, 59, 46, 0.35);
+  opacity: 0.85;
+  animation: xmas-snow linear infinite;
+}
+@keyframes xmas-snow {
+  0% { transform: translateY(-20px); }
+  100% { transform: translateY(110vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow { display: none; }
+}
+
+/* Logo accent + header tint. */
+html.theme-xmas header .font-display .text-blue {
+  color: #2e8b57;
+}
+
+/* Toggle button (always visible, so users can turn it on/off). */
+.xmas-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: var(--color-grey);
+  border: 1px solid var(--color-line);
+  transition: transform 0.2s, color 0.2s;
+}
+.xmas-toggle:hover {
+  color: var(--color-blue-deep);
+  transform: rotate(-6deg) scale(1.05);
+}
+html.theme-xmas .xmas-toggle {
+  background: #0f3b2e;
+  color: #f2c14e;
+  border-color: #f2c14e;
+}

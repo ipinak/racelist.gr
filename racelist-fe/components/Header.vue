@@ -9,9 +9,11 @@
         racelist<span class="text-blue">.gr</span>
       </NuxtLink>
 
+      <div class="md:hidden flex items-center gap-3">
+      <XmasToggle />
       <!-- Mobile burger button -->
       <button
-        class="md:hidden text-ink"
+        class="text-ink"
         :aria-label="isMenuOpen ? 'Κλείσιμο μενού' : 'Άνοιγμα μενού'"
         :aria-expanded="isMenuOpen"
         aria-controls="mobile-nav"
@@ -41,6 +43,7 @@
           />
         </svg>
       </button>
+      </div>
 
       <!-- Desktop nav -->
       <div class="hidden md:flex items-center gap-9">
@@ -58,6 +61,7 @@
             Εργαλεία
           </NuxtLink>
         </div>
+        <XmasToggle />
         <CtaButton href="mailto:hey@racelist.gr">
           Πρόσθεσε αγώνα
         </CtaButton>
@@ -89,5 +93,6 @@
 <script setup>
   import { ref } from 'vue';
   import CtaButton from '~/components/CtaButton.vue';
+  import XmasToggle from '~/components/XmasToggle.vue';
   const isMenuOpen = ref(false);
 </script>
