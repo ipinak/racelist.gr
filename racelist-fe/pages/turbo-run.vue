@@ -156,6 +156,9 @@ const TRACKS = [
     landmarks: [
       { kind: 'stoneHouse', d: 2400, side: 1 }, { kind: 'stoneHouse', d: 2700, side: -1 },
       { kind: 'monastery', d: 8600, side: 1 }, { kind: 'stoneHouse', d: 15200, side: -1 },
+      { kind: 'bridgeSign', d: 5200, side: 1, label: 'ΓΕΦΥΡΙ ΚΑΛΟΓΕΡΙΚΟ' },
+      { kind: 'bridgeSign', d: 12400, side: 1, label: 'ΓΕΦΥΡΙ ΚΟΚΚΟΡΗ' },
+      { kind: 'gorge', d: 10400, side: -1 }, { kind: 'stairs', d: 16600, side: 1 },
     ],
   },
   {
@@ -168,6 +171,8 @@ const TRACKS = [
     landmarks: [
       { kind: 'marathonTomb', d: 1200, side: 1 }, { kind: 'parthenon', d: 15500, side: 1 },
       { kind: 'parthenon', d: 18200, side: -1 }, { kind: 'stadium', d: 19750, side: 0 },
+      { kind: 'flame', d: 600, side: -1 }, { kind: 'zeusTemple', d: 16800, side: -1 },
+      { kind: 'glassRunner', d: 17300, side: 1 }, { kind: 'olive', d: 7000, side: -1 },
     ],
   },
   {
@@ -180,6 +185,8 @@ const TRACKS = [
     landmarks: [
       { kind: 'refuge', d: 4200, side: -1 }, { kind: 'summit', d: 9000, side: 1 },
       { kind: 'refuge', d: 13800, side: 1 },
+      { kind: 'waterfall', d: 2200, side: 1 }, { kind: 'throne', d: 10600, side: -1 },
+      { kind: 'chamois', d: 6600, side: 1 }, { kind: 'chamois', d: 15600, side: -1 },
     ],
   },
   {
@@ -192,6 +199,8 @@ const TRACKS = [
     landmarks: [
       { kind: 'island', d: 3200, side: -1 }, { kind: 'castle', d: 7000, side: -1 },
       { kind: 'island', d: 11000, side: -1 }, { kind: 'castle', d: 14200, side: -1 },
+      { kind: 'boat', d: 5000, side: -1 }, { kind: 'clockTower', d: 9000, side: 1 },
+      { kind: 'boat', d: 12600, side: -1 }, { kind: 'planeTree', d: 1500, side: 1 },
     ],
   },
   {
@@ -204,6 +213,8 @@ const TRACKS = [
     landmarks: [
       { kind: 'whiteTower', d: 2600, side: 1 }, { kind: 'umbrellas', d: 5400, side: -1 },
       { kind: 'whiteTower', d: 8200, side: 1 }, { kind: 'umbrellas', d: 10300, side: -1 },
+      { kind: 'alexander', d: 4000, side: 1 }, { kind: 'kamara', d: 6800, side: 1 },
+      { kind: 'boat', d: 1400, side: -1 }, { kind: 'boat', d: 7600, side: -1 },
     ],
   },
   {
@@ -216,6 +227,8 @@ const TRACKS = [
     landmarks: [
       { kind: 'koules', d: 2200, side: -1 }, { kind: 'lions', d: 6200, side: 1 },
       { kind: 'koules', d: 10200, side: -1 }, { kind: 'lions', d: 13400, side: 1 },
+      { kind: 'knossos', d: 4200, side: 1 }, { kind: 'agiosTitos', d: 8200, side: 1 },
+      { kind: 'boat', d: 3200, side: -1 }, { kind: 'olive', d: 11800, side: 1 },
     ],
   },
 ];
@@ -519,6 +532,8 @@ function draw(ctx) {
 }
 
 // ---------- landmarks: one recognisable sight per route ----------
+function t0bg() { return g.t.bg; }
+
 function caption(ctx, text, x, y) {
   ctx.font = '900 italic 12px Commissioner, sans-serif';
   ctx.textAlign = 'center';
@@ -695,6 +710,165 @@ function drawLandmark(ctx, lm, c, y) {
       ctx.beginPath(); ctx.moveTo(x + 20, y - 110); ctx.lineTo(x + 27, y - 132); ctx.lineTo(x + 34, y - 110); ctx.fill();
       ctx.fillRect(x + 18, y - 86, 18, 4);
       caption(ctx, 'ΚΑΣΤΡΟ', x, y + 10);
+      break;
+    }
+    case 'bridgeSign': {
+      caption(ctx, lm.label, c, y - 70);
+      break;
+    }
+    case 'gorge': {
+      // Vikos gorge viewpoint: cliffs falling away
+      ctx.fillStyle = '#8f8a80';
+      ctx.beginPath(); ctx.moveTo(x - 90, y + 10); ctx.lineTo(x - 70, y - 110); ctx.lineTo(x - 20, y - 60); ctx.lineTo(x - 10, y + 10); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x + 10, y + 10); ctx.lineTo(x + 25, y - 90); ctx.lineTo(x + 80, y - 120); ctx.lineTo(x + 90, y + 10); ctx.fill();
+      ctx.fillStyle = '#2f7fb8'; ctx.fillRect(x - 12, y - 40, 24, 50);
+      ctx.fillStyle = '#2b5e33'; ctx.beginPath(); ctx.arc(x - 60, y - 100, 10, 0, 7); ctx.arc(x + 60, y - 108, 12, 0, 7); ctx.fill();
+      caption(ctx, 'ΧΑΡΑΔΡΑ ΒΙΚΟΥ', x, y + 14);
+      break;
+    }
+    case 'stairs': {
+      // Vradeto steps: stone zig-zag
+      ctx.strokeStyle = '#a39a8c'; ctx.lineWidth = 8; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(x - 30, y); ctx.lineTo(x + 30, y - 25); ctx.lineTo(x - 30, y - 50); ctx.lineTo(x + 30, y - 75); ctx.lineTo(x - 30, y - 100); ctx.stroke();
+      caption(ctx, 'ΣΚΑΛΑ ΒΡΑΔΕΤΟΥ', x, y + 12);
+      break;
+    }
+    case 'flame': {
+      ctx.fillStyle = '#efe6d2'; ctx.fillRect(x - 10, y - 50, 20, 56);
+      ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.moveTo(x - 14, y - 50); ctx.quadraticCurveTo(x, y - 100 - Math.sin(g.time * 8) * 6, x + 14, y - 50); ctx.fill();
+      ctx.fillStyle = '#FFD23F'; ctx.beginPath(); ctx.moveTo(x - 7, y - 50); ctx.quadraticCurveTo(x, y - 78, x + 7, y - 50); ctx.fill();
+      caption(ctx, 'ΦΛΟΓΑ ΜΑΡΑΘΩΝΑ', x, y + 12);
+      break;
+    }
+    case 'zeusTemple': {
+      // Temple of Olympian Zeus: a few tall Corinthian columns
+      ctx.fillStyle = '#e6dcc4';
+      ctx.fillRect(x - 70, y - 6, 140, 8);
+      for (let i = 0; i < 5; i++) { ctx.fillRect(x - 60 + i * 28, y - 110, 12, 104); ctx.fillRect(x - 64 + i * 28, y - 116, 20, 8); }
+      ctx.fillRect(x - 64, y - 124, 48, 8);
+      ctx.fillStyle = '#bfb397'; ctx.fillRect(x + 64, y - 14, 20, 12); // fallen drum
+      caption(ctx, 'ΟΛΥΜΠΙΕΙΟ', x, y + 10);
+      break;
+    }
+    case 'glassRunner': {
+      // "The Runner" glass sculpture (Varotsos)
+      ctx.strokeStyle = '#8fd4f2'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x - 4, y - 90); ctx.lineTo(x + 6, y - 50); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 6, y - 50); ctx.lineTo(x - 22, y - 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 6, y - 50); ctx.lineTo(x + 30, y - 22); ctx.lineTo(x + 26, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 2, y - 80); ctx.lineTo(x + 28, y - 70); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 2, y - 80); ctx.lineTo(x - 26, y - 62); ctx.stroke();
+      ctx.fillStyle = '#8fd4f2'; ctx.beginPath(); ctx.arc(x - 6, y - 102, 9, 0, 7); ctx.fill();
+      caption(ctx, 'Ο ΔΡΟΜΕΑΣ', x, y + 10);
+      break;
+    }
+    case 'olive': {
+      ctx.fillStyle = '#5b4632'; ctx.fillRect(x - 5, y - 30, 10, 36);
+      ctx.fillStyle = '#7f9a5a'; ctx.beginPath(); ctx.arc(x - 16, y - 40, 20, 0, 7); ctx.arc(x + 14, y - 44, 22, 0, 7); ctx.arc(x, y - 60, 18, 0, 7); ctx.fill();
+      ctx.fillStyle = '#a5bb82'; ctx.beginPath(); ctx.arc(x + 6, y - 54, 8, 0, 7); ctx.fill();
+      caption(ctx, 'ΕΛΙΑ', x, y + 10);
+      break;
+    }
+    case 'waterfall': {
+      ctx.fillStyle = '#7a848e'; ctx.fillRect(x - 50, y - 100, 100, 104);
+      ctx.fillStyle = '#cfeefc';
+      for (let i = 0; i < 4; i++) ctx.fillRect(x - 14 + i * 8, y - 100, 5, 100 + Math.sin(g.time * 10 + i) * 3);
+      ctx.fillStyle = '#5BC8FF'; ctx.beginPath(); ctx.ellipse(x, y + 4, 36, 10, 0, 0, 7); ctx.fill();
+      caption(ctx, 'ΕΝΙΠΕΑΣ', x, y + 16);
+      break;
+    }
+    case 'throne': {
+      // Stefani, "Throne of Zeus"
+      ctx.fillStyle = '#6c7680';
+      ctx.beginPath(); ctx.moveTo(x - 80, y + 10); ctx.lineTo(x - 50, y - 120); ctx.lineTo(x - 20, y - 60); ctx.lineTo(x + 20, y - 60); ctx.lineTo(x + 50, y - 120); ctx.lineTo(x + 80, y + 10); ctx.fill();
+      ctx.fillStyle = '#f4f7fb';
+      ctx.beginPath(); ctx.moveTo(x - 60, y - 80); ctx.lineTo(x - 50, y - 120); ctx.lineTo(x - 40, y - 92); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x + 40, y - 92); ctx.lineTo(x + 50, y - 120); ctx.lineTo(x + 60, y - 80); ctx.fill();
+      ctx.fillStyle = '#FFD23F'; ctx.beginPath(); ctx.moveTo(x - 4, y - 110); ctx.lineTo(x + 8, y - 90); ctx.lineTo(x, y - 90); ctx.lineTo(x + 6, y - 72); ctx.lineTo(x - 8, y - 94); ctx.lineTo(x, y - 94); ctx.fill(); // Zeus' bolt
+      caption(ctx, 'ΘΡΟΝΟΣ ΤΟΥ ΔΙΑ', x, y + 14);
+      break;
+    }
+    case 'chamois': {
+      ctx.fillStyle = '#7a5232';
+      ctx.fillRect(x - 16, y - 24, 32, 14);
+      ctx.fillRect(x - 14, y - 12, 4, 14); ctx.fillRect(x + 10, y - 12, 4, 14);
+      ctx.fillRect(x + 12, y - 36, 10, 14);
+      ctx.strokeStyle = '#222'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + 16, y - 36); ctx.quadraticCurveTo(x + 16, y - 46, x + 10, y - 44); ctx.stroke();
+      caption(ctx, 'ΑΓΡΙΟΓΙΔΟ', x, y + 8);
+      break;
+    }
+    case 'boat': {
+      const bob = Math.sin(g.time * 2 + lm.d) * 3;
+      ctx.fillStyle = '#f2ece0';
+      ctx.beginPath(); ctx.moveTo(x - 34, y - 10 + bob); ctx.lineTo(x + 34, y - 10 + bob); ctx.lineTo(x + 24, y + 4 + bob); ctx.lineTo(x - 24, y + 4 + bob); ctx.fill();
+      ctx.fillStyle = '#1F5BFF'; ctx.fillRect(x - 30, y - 10 + bob, 60, 3);
+      ctx.fillStyle = '#E8202A'; ctx.fillRect(x - 10, y - 22 + bob, 20, 12);
+      break;
+    }
+    case 'clockTower': {
+      // Roloi of Ioannina
+      ctx.fillStyle = '#e6dcc4'; ctx.fillRect(x - 16, y - 110, 32, 116);
+      ctx.fillStyle = '#b5532e'; ctx.beginPath(); ctx.moveTo(x - 20, y - 110); ctx.lineTo(x, y - 136); ctx.lineTo(x + 20, y - 110); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y - 90, 10, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#071A4D'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, y - 90); ctx.lineTo(x, y - 97); ctx.moveTo(x, y - 90); ctx.lineTo(x + 5, y - 90); ctx.stroke();
+      caption(ctx, 'ΡΟΛΟΪ', x, y + 10);
+      break;
+    }
+    case 'planeTree': {
+      ctx.fillStyle = '#5b4632'; ctx.fillRect(x - 8, y - 40, 16, 46);
+      ctx.fillStyle = '#4f8f3a'; ctx.beginPath(); ctx.arc(x, y - 66, 40, 0, 7); ctx.fill();
+      ctx.fillStyle = '#6aa84f'; ctx.beginPath(); ctx.arc(x - 14, y - 76, 18, 0, 7); ctx.fill();
+      caption(ctx, 'ΠΛΑΤΑΝΟΣ', x, y + 10);
+      break;
+    }
+    case 'alexander': {
+      // Alexander the Great on Bucephalus, Nea Paralia
+      ctx.fillStyle = '#9a9a9a'; ctx.fillRect(x - 30, y - 30, 60, 36);
+      ctx.fillStyle = '#4b5a4a';
+      ctx.fillRect(x - 26, y - 58, 44, 16); // horse body
+      ctx.fillRect(x + 14, y - 78, 12, 26); // neck/head, rearing
+      ctx.fillRect(x - 24, y - 44, 6, 14); ctx.fillRect(x + 8, y - 44, 6, 14);
+      ctx.fillRect(x - 6, y - 84, 10, 28); // rider
+      ctx.beginPath(); ctx.arc(x - 1, y - 90, 6, 0, 7); ctx.fill();
+      ctx.fillRect(x - 30, y - 100, 3, 50); // sarissa
+      caption(ctx, 'Μ. ΑΛΕΞΑΝΔΡΟΣ', x, y + 10);
+      break;
+    }
+    case 'kamara': {
+      // Arch of Galerius
+      ctx.fillStyle = '#b07a5a'; ctx.fillRect(x - 60, y - 90, 120, 96);
+      ctx.fillStyle = t0bg();
+      ctx.beginPath(); ctx.moveTo(x - 22, y + 6); ctx.lineTo(x - 22, y - 40); ctx.arc(x, y - 40, 22, Math.PI, 0); ctx.lineTo(x + 22, y + 6); ctx.fill();
+      ctx.fillStyle = '#d9cdb8';
+      for (let r = 0; r < 3; r++) ctx.fillRect(x - 58, y - 84 + r * 16, 32, 10);
+      for (let r = 0; r < 3; r++) ctx.fillRect(x + 26, y - 84 + r * 16, 32, 10);
+      caption(ctx, 'ΚΑΜΑΡΑ', x, y + 10);
+      break;
+    }
+    case 'knossos': {
+      // Knossos: red tapered Minoan columns + horns
+      ctx.fillStyle = '#d8c08a'; ctx.fillRect(x - 70, y - 70, 140, 76);
+      ctx.fillStyle = '#7a3b22'; ctx.fillRect(x - 70, y - 78, 140, 10);
+      for (let i = 0; i < 4; i++) {
+        const px = x - 52 + i * 34;
+        ctx.fillStyle = '#c0392b';
+        ctx.beginPath(); ctx.moveTo(px - 8, y - 66); ctx.lineTo(px + 8, y - 66); ctx.lineTo(px + 5, y); ctx.lineTo(px - 5, y); ctx.fill();
+        ctx.fillStyle = '#111'; ctx.fillRect(px - 10, y - 70, 20, 6);
+      }
+      ctx.fillStyle = '#e8e2d4';
+      ctx.beginPath(); ctx.moveTo(x + 50, y - 78); ctx.lineTo(x + 46, y - 98); ctx.lineTo(x + 56, y - 84); ctx.lineTo(x + 66, y - 98); ctx.lineTo(x + 62, y - 78); ctx.fill();
+      caption(ctx, 'ΚΝΩΣΟΣ', x, y + 10);
+      break;
+    }
+    case 'agiosTitos': {
+      ctx.fillStyle = '#f2ece0'; ctx.fillRect(x - 46, y - 50, 92, 56);
+      ctx.fillStyle = '#c9a86a'; ctx.beginPath(); ctx.arc(x, y - 50, 26, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#f2ece0'; ctx.fillRect(x + 32, y - 100, 18, 106);
+      ctx.fillStyle = '#c9a86a'; ctx.beginPath(); ctx.arc(x + 41, y - 100, 9, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#071A4D'; ctx.fillRect(x - 6, y - 24, 12, 30);
+      caption(ctx, 'ΑΓΙΟΣ ΤΙΤΟΣ', x, y + 10);
       break;
     }
     default: break;
