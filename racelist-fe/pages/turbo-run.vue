@@ -185,9 +185,13 @@ const TRACKS = [
     landmarks: [
       { kind: 'refuge', d: 4200, side: -1 }, { kind: 'summit', d: 9000, side: 1 },
       { kind: 'refuge', d: 13800, side: 1 },
-      { kind: 'waterfall', d: 2200, side: 1 }, { kind: 'throne', d: 10600, side: -1 },
-      { kind: 'chamois', d: 6600, side: 1 }, { kind: 'chamois', d: 15600, side: -1 },
+      { kind: 'dion', d: 900, side: 1 }, { kind: 'throne', d: 10600, side: -1 },
+      { kind: 'chamois', d: 6600, side: 1 }, { kind: 'chamois', d: 15200, side: -1 },
+      { kind: 'waterfall', d: 16400, side: 1 },
+      { kind: 'litochoroChurch', d: 17100, side: -1 },
+      { kind: 'litochoroHouse', d: 17450, side: 1 }, { kind: 'litochoroHouse', d: 17700, side: -1 },
     ],
+    finishName: 'ΛΙΤΟΧΩΡΟ',
   },
   {
     id: 'ioannina', name: 'Ιωάννινα Lake Run', kind: 'ΛΙΜΝΗ', km: 21.1, elev: 40, len: 15000,
@@ -481,6 +485,15 @@ function draw(ctx) {
         ctx.fillStyle = (i + j) % 2 ? '#fff' : '#071A4D';
         ctx.fillRect(c - TW / 2 + (i * TW) / 12, fy + j * 10, TW / 12 + 1, 10);
       }
+    }
+    if (t.finishName) {
+      // finish banner naming the town
+      ctx.fillStyle = '#E8202A';
+      ctx.fillRect(c - TW / 2 - 18, fy - 70, 12, 76);
+      ctx.fillRect(c + TW / 2 + 6, fy - 70, 12, 76);
+      ctx.fillRect(c - TW / 2 - 18, fy - 74, TW + 36, 30);
+      ctx.fillStyle = '#FFD23F'; ctx.font = '900 italic 16px Commissioner, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`FINISH · ${t.finishName}`, c, fy - 53);
     }
   }
 
@@ -859,6 +872,35 @@ function drawLandmark(ctx, lm, c, y) {
       ctx.fillStyle = '#e8e2d4';
       ctx.beginPath(); ctx.moveTo(x + 50, y - 78); ctx.lineTo(x + 46, y - 98); ctx.lineTo(x + 56, y - 84); ctx.lineTo(x + 66, y - 98); ctx.lineTo(x + 62, y - 78); ctx.fill();
       caption(ctx, 'ΚΝΩΣΟΣ', x, y + 10);
+      break;
+    }
+    case 'dion': {
+      // Ancient Dion, where the Olympus Marathon starts
+      ctx.fillStyle = '#d9cdb8'; ctx.fillRect(x - 60, y - 4, 120, 8);
+      const hs = [70, 52, 70, 34, 60];
+      hs.forEach((h, i) => ctx.fillRect(x - 50 + i * 24, y - 4 - h, 9, h));
+      ctx.fillStyle = '#bfb397'; ctx.fillRect(x - 54, y - 78, 34, 7);
+      caption(ctx, 'ΑΡΧΑΙΟ ΔΙΟΝ', x, y + 10);
+      break;
+    }
+    case 'litochoroHouse': {
+      ctx.fillStyle = '#f2ece0'; ctx.fillRect(x - 32, y - 44, 64, 50);
+      ctx.fillStyle = '#7a5232'; ctx.fillRect(x - 34, y - 30, 68, 4); // wooden balcony
+      for (let i = 0; i < 6; i++) ctx.fillRect(x - 32 + i * 13, y - 30, 2, 10);
+      ctx.fillStyle = '#b5532e'; // tiled roof
+      ctx.beginPath(); ctx.moveTo(x - 40, y - 42); ctx.lineTo(x, y - 66); ctx.lineTo(x + 40, y - 42); ctx.fill();
+      ctx.fillStyle = '#4a2f18'; ctx.fillRect(x - 6, y - 16, 12, 22);
+      ctx.fillStyle = '#5BC8FF'; ctx.fillRect(x - 24, y - 20, 10, 10); ctx.fillRect(x + 14, y - 20, 10, 10);
+      caption(ctx, 'ΛΙΤΟΧΩΡΟ', x, y + 10);
+      break;
+    }
+    case 'litochoroChurch': {
+      ctx.fillStyle = '#e8dcc8'; ctx.fillRect(x - 44, y - 48, 88, 54);
+      ctx.fillStyle = '#b5532e'; ctx.beginPath(); ctx.moveTo(x - 50, y - 46); ctx.lineTo(x, y - 70); ctx.lineTo(x + 50, y - 46); ctx.fill();
+      ctx.fillStyle = '#e8dcc8'; ctx.fillRect(x - 64, y - 104, 20, 110); // bell tower
+      ctx.fillStyle = '#b5532e'; ctx.beginPath(); ctx.moveTo(x - 68, y - 104); ctx.lineTo(x - 54, y - 124); ctx.lineTo(x - 40, y - 104); ctx.fill();
+      ctx.fillStyle = '#071A4D'; ctx.fillRect(x - 58, y - 94, 8, 12); ctx.fillRect(x - 6, y - 28, 12, 34);
+      caption(ctx, 'ΑΓΙΟΣ ΝΙΚΟΛΑΟΣ', x, y + 10);
       break;
     }
     case 'agiosTitos': {
