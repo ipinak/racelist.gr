@@ -38,7 +38,7 @@ export const useArticles = () => {
       href: '/arthra/kardiakos-palmos-sto-treximo/',
     },
     {
-      title: 'Πώς να βρείτε χρόνο για τρέξιμο',
+      title: 'Πώς να βρεις χρόνο για τρέξιμο',
       href: '/arthra/pws-na-vreis-xrono-gia-treximo/',
     },
     {

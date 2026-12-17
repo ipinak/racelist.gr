@@ -1,7 +1,7 @@
 <script setup>
   useHead({
     title:
-      'Amazfit Helio Strap: Αναλυτική Παρουσίαση & Αξιολόγηση | racelist.gr',
+      'Amazfit Helio Strap Review: Χωρίς Οθόνη, Χωρίς Συνδρομή | racelist.gr',
     link: [
       {
         rel: 'canonical',
@@ -12,17 +12,17 @@
       {
         name: 'description',
         content:
-          'Αναλυτική παρουσίαση του Amazfit Helio Strap για δρομείς και αθλητές. Μάθετε για τα χαρακτηριστικά, την αυτονομία, τις λειτουργίες υγείας και όλα τα πλεονεκτήματα του fitness tracker.',
+          'Το Amazfit Helio Strap μετράει παλμούς, ύπνο και ανάκαμψη όλο το 24ωρο, κρατάει μέχρι 10 μέρες και δεν θέλει συνδρομή. Αξίζει τα $99.99;',
       },
       {
         property: 'og:title',
         content:
-          'Amazfit Helio Strap: Αναλυτική Παρουσίαση & Αξιολόγηση | racelist.gr',
+          'Amazfit Helio Strap Review: Χωρίς Οθόνη, Χωρίς Συνδρομή | racelist.gr',
       },
       {
         property: 'og:description',
         content:
-          'Αναλυτική παρουσίαση του Amazfit Helio Strap για δρομείς και αθλητές. Μάθετε για τα χαρακτηριστικά, την αυτονομία, τις λειτουργίες υγείας και όλα τα πλεονεκτήματα του fitness tracker.',
+          'Το Amazfit Helio Strap μετράει παλμούς, ύπνο και ανάκαμψη όλο το 24ωρο, κρατάει μέχρι 10 μέρες και δεν θέλει συνδρομή. Αξίζει τα $99.99;',
       },
       {
         property: 'og:image',
@@ -37,12 +37,12 @@
       {
         name: 'twitter:title',
         content:
-          'Amazfit Helio Strap: Αναλυτική Παρουσίαση & Αξιολόγηση | racelist.gr',
+          'Amazfit Helio Strap Review: Χωρίς Οθόνη, Χωρίς Συνδρομή | racelist.gr',
       },
       {
         name: 'twitter:description',
         content:
-          'Αναλυτική παρουσίαση του Amazfit Helio Strap για δρομείς και αθλητές. Μάθετε για τα χαρακτηριστικά, την αυτονομία, τις λειτουργίες υγείας και όλα τα πλεονεκτήματα του fitness tracker.',
+          'Το Amazfit Helio Strap μετράει παλμούς, ύπνο και ανάκαμψη όλο το 24ωρο, κρατάει μέχρι 10 μέρες και δεν θέλει συνδρομή. Αξίζει τα $99.99;',
       },
       {
         name: 'twitter:image',
@@ -53,55 +53,55 @@
 
   useJsonld([
     {
-      "@context": "https://schema.org",
-      "@type": "Article",
-      "headline": "Amazfit Helio Strap: Αναλυτική Παρουσίαση & Αξιολόγηση",
-      "description": "Αναλυτική παρουσίαση του Amazfit Helio Strap για δρομείς και αθλητές. Μάθετε για τα χαρακτηριστικά, την αυτονομία, τις λειτουργίες υγείας και όλα τα πλεονεκτήματα του fitness tracker.",
-      "image": "https://racelist.gr/racelist-banner.jpg",
-      "url": "https://racelist.gr/arthra/amazfit-helio-strap-review/",
-      "author": {
-        "@type": "Organization",
-        "name": "racelist.gr",
-        "url": "https://racelist.gr"
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: 'Amazfit Helio Strap Review: Χωρίς Οθόνη, Χωρίς Συνδρομή',
+      description:
+        'Το Amazfit Helio Strap μετράει παλμούς, ύπνο και ανάκαμψη όλο το 24ωρο, κρατάει μέχρι 10 μέρες και δεν θέλει συνδρομή. Αξίζει τα $99.99;',
+      image: 'https://racelist.gr/racelist-banner.jpg',
+      url: 'https://racelist.gr/arthra/amazfit-helio-strap-review/',
+      author: {
+        '@type': 'Organization',
+        name: 'racelist.gr',
+        url: 'https://racelist.gr',
       },
-      "publisher": {
-        "@type": "Organization",
-        "name": "racelist.gr",
-        "url": "https://racelist.gr"
-      }
+      publisher: {
+        '@type': 'Organization',
+        name: 'racelist.gr',
+        url: 'https://racelist.gr',
+      },
     },
     {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
         {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Αρχική",
-          "item": "https://racelist.gr/"
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Αρχική',
+          item: 'https://racelist.gr/',
         },
         {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Άρθρα",
-          "item": "https://racelist.gr/arthra/"
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Άρθρα',
+          item: 'https://racelist.gr/arthra/',
         },
         {
-          "@type": "ListItem",
-          "position": 3,
-          "name": "Amazfit Helio Strap: Αναλυτική Παρουσίαση & Αξιολόγηση",
-          "item": "https://racelist.gr/arthra/amazfit-helio-strap-review/"
-        }
-      ]
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Amazfit Helio Strap Review: Χωρίς Οθόνη, Χωρίς Συνδρομή',
+          item: 'https://racelist.gr/arthra/amazfit-helio-strap-review/',
+        },
+      ],
     },
   ]);
-
 </script>
 
 <template>
   <div class="prose-article blog-content max-w-3xl mx-auto px-4 py-8">
     <h1 class="text-3xl text-blue font-bold mb-6">
-      Amazfit Helio Strap: Το Νέο Fitness Band για Σοβαρούς Αθλητές
+      Amazfit Helio Strap: Χωρίς Οθόνη, Χωρίς Συνδρομή
     </h1>
 
     <ReviewVerdict
@@ -141,16 +141,15 @@
 
     <div class="product-overview mb-8">
       <p class="my-4">
-        Το Amazfit Helio Strap είναι σχεδιασμένο για όσους προπονούνται σκληρά
-        και ανακάμπτουν έξυπνα. Σχεδιασμένο για ακρίβεια, αντοχή και καθημερινή
-        ευελιξία, προσφέρει κορυφαία ακρίβεια στον κλάδο, εκτεταμένη διάρκεια
-        ζωής μπαταρίας και ελαφριά, άνετη εφαρμογή που κινείται μαζί σας.
+        Αν σε νοιάζει περισσότερο τι κάνει το σώμα σου παρά να βλέπεις
+        ειδοποιήσεις στον καρπό, το Helio Strap αξίζει μια ματιά. Δεν έχει
+        οθόνη. Μετράει τους παλμούς σου κάθε δευτερόλεπτο, μέρα και νύχτα,
+        παρακολουθεί ύπνο και ανάκαμψη, και η μπαταρία κρατάει μέχρι 10 μέρες.
       </p>
 
       <p class="my-4">
-        Φορώντας το ημέρα και νύχτα, καταγράφει συνεχώς τον καρδιακό ρυθμό κάθε
-        δευτερόλεπτο, παρέχοντας βαθιές πληροφορίες για την υγεία χωρίς τη
-        φασαρία των συνδρομών.
+        Και το πιο σημαντικό: όλα τα δεδομένα τα βλέπεις δωρεάν στην εφαρμογή.
+        Δεν πληρώνεις μηνιαία συνδρομή, όπως με το Whoop.
       </p>
     </div>
 
@@ -162,8 +161,8 @@
 
       <ul class="list-disc list-inside mb-4 space-y-2">
         <li>
-          <strong>BioCharge™ Energy Monitoring:</strong> Υποστήριξη ανάκαμψης
-          και κορυφαίας απόδοσης
+          <strong>BioCharge™ Energy Monitoring:</strong> Σου δείχνει αν σήμερα
+          έχεις ενέργεια για σκληρή προπόνηση ή αν χρειάζεσαι ξεκούραση
         </li>
         <li>
           <strong>24/7 Παρακολούθηση Υγείας:</strong> Καρδιακός ρυθμός ανά
@@ -195,9 +194,7 @@
         Σχεδιασμός και Κατασκευή
       </h2>
 
-      <h3 class="text-xl font-semibold text-blue mb-3">
-        Εμφάνιση & Υλικά
-      </h3>
+      <h3 class="text-xl font-semibold text-blue mb-3">Εμφάνιση & Υλικά</h3>
       <ul class="list-disc list-inside mb-4">
         <li><strong>Χρώματα:</strong> Μαύρο, Λευκό/Γκρι</li>
         <li>
@@ -220,14 +217,11 @@
 
       <h3 class="text-xl font-semibold text-blue mb-3">BioTracker™ 6.0</h3>
       <p class="mb-4">
-        Το Helio Strap ενσωματώνει τον προηγμένο αισθητήρα BioTracker™ 6.0 PPG
-        με 5 φωτοδιόδους και 2 LED για εξαιρετική ακρίβεια στις μετρήσεις
-        υγείας.
+        Ο οπτικός αισθητήρας είναι ο BioTracker™ 6.0 PPG, με 5 φωτοδιόδους και 2
+        LED. Από αυτόν βγαίνουν όλες οι μετρήσεις: παλμοί, SpO2, HRV και άγχος.
       </p>
 
-      <h3 class="text-xl font-semibold text-blue mb-3">
-        Αισθητήρες Κίνησης
-      </h3>
+      <h3 class="text-xl font-semibold text-blue mb-3">Αισθητήρες Κίνησης</h3>
       <ul class="list-disc list-inside mb-4">
         <li>Επιταχυνσιόμετρο</li>
         <li>Γυροσκόπιο</li>
@@ -247,13 +241,9 @@
 
     <!-- Αθλητικά Προφίλ -->
     <section class="mb-8">
-      <h2 class="text-2xl font-semibold text-blue mb-4">
-        27 Αθλητικά Προφίλ
-      </h2>
+      <h2 class="text-2xl font-semibold text-blue mb-4">27 Αθλητικά Προφίλ</h2>
 
-      <h3 class="text-xl font-semibold text-blue mb-3">
-        Τρέξιμο & Περπάτημα
-      </h3>
+      <h3 class="text-xl font-semibold text-blue mb-3">Τρέξιμο & Περπάτημα</h3>
       <ul class="list-disc list-inside mb-4">
         <li>Υπαίθριο τρέξιμο</li>
         <li>Διάδρομος γυμναστηρίου</li>
@@ -267,7 +257,10 @@
       </ul>
 
       <h3 class="text-xl font-semibold text-blue mb-3">HYROX</h3>
-      <p class="mb-4">Επίσημο προφίλ HYROX race για συμμετοχή σε αγώνες</p>
+      <p class="mb-4">
+        Έχει επίσημο προφίλ HYROX, οπότε αν τρέχεις σε τέτοιους αγώνες
+        καταγράφεις όλο τον αγώνα σωστά, σταθμό προς σταθμό.
+      </p>
 
       <h3 class="text-xl font-semibold text-blue mb-3">
         Εσωτερικές Προπονήσεις
@@ -292,13 +285,12 @@
         BioCharge™ Energy Monitoring
       </h3>
       <p class="mb-4">
-        Καινοτόμος τεχνολογία που παρακολουθεί τα επίπεδα ενέργειας του σώματος
-        για υποστήριξη ανάκαμψης και κορυφαίας απόδοσης.
+        Ένα σκορ που εκτιμά πόση ενέργεια έχεις μέσα στη μέρα, με βάση τον ύπνο,
+        τους παλμούς και το άγχος. Χρήσιμο όταν δεν είσαι σίγουρος αν σήμερα
+        είναι μέρα για διαλειμματικά ή για χαλαρό τρέξιμο.
       </p>
 
-      <h3 class="text-xl font-semibold text-blue mb-3">
-        24/7 Παρακολούθηση
-      </h3>
+      <h3 class="text-xl font-semibold text-blue mb-3">24/7 Παρακολούθηση</h3>
       <ul class="list-disc list-inside mb-4">
         <li>
           <strong>Καρδιακός ρυθμός:</strong> Συνεχής παρακολούθηση ανά
@@ -338,16 +330,16 @@
         PeakBeats™ Workout Status
       </h3>
       <p class="mb-4">
-        Προηγμένη ανάλυση κατάστασης προπόνησης που βοηθά στη βελτιστοποίηση των
-        αποτελεσμάτων της άσκησης.
+        Σου δείχνει πώς πάει η προπόνησή σου συνολικά: αν το φορτίο είναι σωστό
+        ή αν το παρακάνεις.
       </p>
 
       <h3 class="text-xl font-semibold text-blue mb-3">
         Έξυπνη Προπόνηση Δύναμης
       </h3>
       <p class="mb-4">
-        Αυτόματη αναγνώριση 25 κινήσεων προπόνησης δύναμης για ακριβή καταγραφή
-        και ανάλυση της προπόνησης.
+        Αναγνωρίζει μόνο του 25 ασκήσεις δύναμης, οπότε δεν χρειάζεται να
+        σημειώνεις κάθε σετ με το χέρι.
       </p>
 
       <h3 class="text-xl font-semibold text-blue mb-3">
@@ -362,14 +354,10 @@
     </section>
 
     <!-- Διάρκεια Μπαταρίας -->
-    <div
-      class="bg-blue-deep text-paper p-6 rounded-xl my-8"
-    >
-      <h2 class="text-2xl font-semibold mb-4 text-white">
-        🔋 Εκτεταμένη Διάρκεια Μπαταρίας
-      </h2>
+    <div class="bg-blue-deep text-paper p-6 rounded-xl my-8">
+      <h2 class="text-2xl font-semibold mb-4 text-white">🔋 Μπαταρία</h2>
       <p class="text-lg mb-4">
-        <strong>Έως 10 ημέρες συνεχούς χρήσης!</strong>
+        <strong>Μέχρι 10 μέρες με μία φόρτιση.</strong>
       </p>
       <ul class="list-disc list-inside mb-4">
         <li><strong>Χωρητικότητα μπαταρίας:</strong> 232 mAh</li>
@@ -387,9 +375,9 @@
 
       <h3 class="text-xl font-semibold text-blue mb-3">Δωρεάν Zepp App</h3>
       <p class="mb-4">
-        Ολοκληρωμένη εφαρμογή για παρακολούθηση διατροφής, ύπνου, άγχους και
-        προόδου της φυσικής κατάστασης χωρίς συνδρομές, εν αντιθέσει με άλλες
-        ανταγωνιστικές συσκευές.
+        Στην εφαρμογή βλέπεις ύπνο, άγχος, διατροφή και την πρόοδο της φυσικής
+        σου κατάστασης. Όλα δωρεάν, χωρίς κλειδωμένες λειτουργίες πίσω από
+        συνδρομή.
       </p>
 
       <h3 class="text-xl font-semibold text-blue mb-3">Συμβατότητα</h3>
@@ -414,49 +402,43 @@
         <li>Λειτουργικό Σύστημα: Zepp OS</li>
         <li>Μνήμη: 32 MB</li>
         <li>Σχήμα: Ορθογώνιο</li>
-        <li>GPS: Ενσωματωμένο</li>
+        <li>GPS: Όχι, δεν έχει δικό του</li>
       </ul>
     </section>
 
     <!-- Εμπειρία Χρήσης -->
     <section class="mb-8">
-      <h2 class="text-2xl font-semibold text-blue mb-4">
-        Εμπειρία Χρήσης
-      </h2>
+      <h2 class="text-2xl font-semibold text-blue mb-4">Εμπειρία Χρήσης</h2>
 
       <p class="mb-4">
-        Στην αρχή το Helio Strap είχε αρκετά bugs, αλλά μετά από μερικές
-        ενημερώσεις τα περισσότερα προβλήματα έχουν επιλυθεί και τώρα λειτουργεί
-        όπως αναμένεται.
+        Στην αρχή το Helio Strap είχε αρκετά bugs. Οι ενημερώσεις που
+        ακολούθησαν διόρθωσαν τα περισσότερα, και σήμερα δουλεύει όπως θα
+        περίμενες.
       </p>
 
       <p class="mb-4">
-        Το μεγάλο πλεονέκτημα είναι ότι είναι πολύ προσιτό και δεν απαιτεί καμία
-        συνδρομή, κάτι που το καθιστά ιδανική επιλογή για όσους θέλουν
-        προηγμένες λειτουργίες χωρίς επιπλέον κόστη.
+        Εκεί που κερδίζει είναι η τιμή. Είναι φτηνό για όσα κάνει και δεν σε
+        δένει με συνδρομή.
       </p>
     </section>
 
     <!-- Συμπεράσματα -->
     <section class="mb-8">
-      <h2 class="text-2xl font-semibold text-blue mb-4">Συμπεράσματα</h2>
+      <h2 class="text-2xl font-semibold text-blue mb-4">Αξίζει;</h2>
       <p class="mb-4">
-        Το Amazfit Helio Strap αντιπροσωπεύει μια εξαιρετική πρόταση αξίας στον
-        χώρο των fitness trackers. Με την προσιτή τιμή των $99.99, προσφέρει
-        προηγμένες λειτουργίες που συνήθως βρίσκουμε σε πολύ ακριβότερες
-        συσκευές.
+        Στα $99.99 παίρνεις πράγματα που συνήθως βρίσκεις σε πολύ ακριβότερες
+        συσκευές: παλμούς όλο το 24ωρο, ανάλυση ύπνου και HRV, και μπαταρία που
+        δεν θέλει φόρτιση κάθε δύο μέρες.
       </p>
 
       <p class="mb-4">
-        Η συνδυασμένη χρήση BioCharge™ τεχνολογίας, 24/7 παρακολούθησης υγείας
-        και εκτεταμένης διάρκειας μπαταρίας το καθιστά ιδανικό για σοβαρούς
-        αθλητές που αναζητούν ακριβή δεδομένα χωρίς τη φασαρία των συνδρομών.
+        Αν θέλεις σοβαρά δεδομένα ανάκαμψης χωρίς να πληρώνεις κάθε μήνα, είναι
+        από τις καλύτερες επιλογές αυτή τη στιγμή.
       </p>
 
       <p class="mb-4">
-        Δυστυχώς, δεν είναι ακόμα διαθέσιμο στην ελληνική αγορά, αλλά αναμένεται
-        να φτάσει σύντομα, καθιστώντας το μια εξαιρετική επιλογή για τους
-        Έλληνες αθλητές που θέλουν την καλύτερη αναλογία ποιότητας-τιμής.
+        Το μόνο κακό είναι ότι δεν κυκλοφορεί ακόμα επίσημα στην Ελλάδα.
+        Αναμένεται να έρθει σύντομα.
       </p>
 
       <div class="text-center mb-6">
