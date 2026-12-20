@@ -1,10 +1,21 @@
 <template>
   <div class="max-w-4xl mx-auto px-4 py-8">
-    <NuxtLink to="/" class="inline-block mb-6 text-blue hover:text-blue-deep transition-colors">
-      ← Επιστροφή στην αρχική
-    </NuxtLink>
     <div v-if="race">
-      <h1 class="font-display text-3xl font-semibold text-center text-ink mb-8">{{ race.Title }}</h1>
+      <RaceMapBand :race="race" :distance="longestDistance" class="-mt-14" />
+      <div
+        class="relative z-[3] -mt-12 md:-mt-16 mb-8 bg-paper border border-line px-5 md:px-8 pt-4 pb-6 text-center"
+      >
+        <NuxtLink
+          to="/"
+          class="inline-block mb-3 text-sm text-blue hover:text-blue-deep transition-colors"
+        >
+          ← Επιστροφή στην αρχική
+        </NuxtLink>
+        <h1 class="font-display text-3xl font-semibold text-ink">{{ race.Title }}</h1>
+        <div class="mt-2 font-mono text-[11px] uppercase tracking-[1px] text-grey">
+          {{ race.Location }}
+        </div>
+      </div>
 
       <div
         v-if="race.Cancelled"
@@ -76,7 +87,12 @@
 
       <RaceSuggestions />
     </div>
-    <div v-else class="text-center text-lg text-grey">Ο αγώνας δεν βρέθηκε</div>
+    <div v-else class="text-center text-lg text-grey">
+      <NuxtLink to="/" class="inline-block mb-6 text-blue hover:text-blue-deep transition-colors">
+        ← Επιστροφή στην αρχική
+      </NuxtLink>
+      <div>Ο αγώνας δεν βρέθηκε</div>
+    </div>
   </div>
 </template>
 
@@ -86,6 +102,7 @@
   import allRaces from '~/public/min.races.json';
   import { raceEventParams } from '~/shared/analytics';
   import { useAnalytics } from '~/composables/useAnalytics';
+  import RaceMapBand from '@/components/RaceMapBand.vue';
 
   const format = formatDate;
   const route = useRoute();
@@ -125,6 +142,11 @@
     })).sort((a, b) => a.value - b.value);
 
     return parsedDistances;
+  });
+
+  const longestDistance = computed(() => {
+    const d = sortedDistances.value;
+    return d.length && d[d.length - 1].value > 0 ? d[d.length - 1].text : '';
   });
 
   const race = computed(

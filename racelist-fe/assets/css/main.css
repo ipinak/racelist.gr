@@ -26,6 +26,9 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+  /* The homepage's full-bleed map is 100vw wide, which includes the
+     scrollbar; clip (not hidden) so sticky headers keep working. */
+  overflow-x: clip;
 }
 
 /* Shared long-form article typography (pages/arthra/*.vue).
