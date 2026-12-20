@@ -7,18 +7,18 @@
   >
     <template v-if="route">
       <path
+        style="stroke: var(--color-ink)"
         :d="route.d"
         fill="none"
-        stroke="#0f1f2e"
         stroke-opacity="0.35"
         stroke-width="1.5"
         stroke-dasharray="2 6"
         stroke-linecap="round"
       />
       <path
+        style="stroke: var(--color-paper)"
         :d="route.d"
         fill="none"
-        stroke="#f3f5f8"
         stroke-width="9"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -26,9 +26,9 @@
         :stroke-dashoffset="route.length - progress.done"
       />
       <path
+        style="stroke: var(--color-flag)"
         :d="route.d"
         fill="none"
-        stroke="#d98e2b"
         stroke-width="4"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -38,8 +38,10 @@
       <g v-for="t in route.ticks" :key="t.km" :transform="`translate(${t.x} ${t.y})`">
         <circle
           r="4.5"
-          fill="#f3f5f8"
-          :stroke="t.at <= progress.done ? '#0f1f2e' : '#5c6570'"
+          :style="{
+            fill: 'var(--color-paper)',
+            stroke: t.at <= progress.done ? 'var(--color-ink)' : 'var(--color-grey)',
+          }"
           stroke-width="1.5"
         />
         <text
@@ -48,45 +50,45 @@
           y="4"
           text-anchor="end"
           font-size="11"
-          :fill="t.at <= progress.done ? '#0f1f2e' : '#5c6570'"
+          :style="{ fill: t.at <= progress.done ? 'var(--color-ink)' : 'var(--color-grey)' }"
         >
           {{ t.km }} KM
         </text>
       </g>
       <g :transform="`translate(${route.start.x} ${route.start.y})`">
-        <rect x="-7" y="-7" width="14" height="14" fill="#0f1f2e" />
+        <rect style="fill: var(--color-ink)" x="-7" y="-7" width="14" height="14" />
         <text
+          style="fill: var(--color-ink)"
           class="hidden xl:inline font-mono"
           x="-14"
           y="4"
           text-anchor="end"
           font-size="11"
           font-weight="500"
-          fill="#0f1f2e"
         >
           ΑΦΕΤΗΡΙΑ · 0 KM
         </text>
       </g>
       <g :transform="`translate(${route.end.x} ${route.end.y})`">
-        <rect x="-8" y="-8" width="8" height="8" fill="#0f1f2e" />
-        <rect x="0" y="-8" width="8" height="8" fill="#f3f5f8" stroke="#0f1f2e" />
-        <rect x="-8" y="0" width="8" height="8" fill="#f3f5f8" stroke="#0f1f2e" />
-        <rect x="0" y="0" width="8" height="8" fill="#0f1f2e" />
+        <rect style="fill: var(--color-ink)" x="-8" y="-8" width="8" height="8" />
+        <rect style="fill: var(--color-paper); stroke: var(--color-ink)" x="0" y="-8" width="8" height="8" />
+        <rect style="fill: var(--color-paper); stroke: var(--color-ink)" x="-8" y="0" width="8" height="8" />
+        <rect style="fill: var(--color-ink)" x="0" y="0" width="8" height="8" />
         <text
+          style="fill: var(--color-ink)"
           class="hidden xl:inline font-mono"
           x="-16"
           y="4"
           text-anchor="end"
           font-size="11"
           font-weight="500"
-          fill="#0f1f2e"
         >
           ΤΕΡΜΑΤΙΣΜΟΣ · 42.2 KM
         </text>
       </g>
       <g :transform="`translate(${progress.x} ${progress.y})`">
-        <circle class="topo-pulse" r="8" fill="#d98e2b" />
-        <circle r="8" fill="#d98e2b" stroke="#f3f5f8" stroke-width="3" />
+        <circle style="fill: var(--color-flag)" class="topo-pulse" r="8" />
+        <circle style="fill: var(--color-flag); stroke: var(--color-paper)" r="8" stroke-width="3" />
       </g>
     </template>
   </svg>

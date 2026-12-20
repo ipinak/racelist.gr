@@ -1,6 +1,6 @@
 <template>
   <div class="relative w-full max-w-6xl mx-auto px-4">
-    <h2 class="text-2xl text-center my-6 text-[#0057A0]">{{ title }}</h2>
+    <h2 class="text-2xl text-center my-6 text-blue">{{ title }}</h2>
 
     <div class="relative overflow-hidden">
       <div
@@ -14,17 +14,17 @@
           :style="{ width: `${slideWidth}%` }"
         >
           <div
-            class="border-2 border-gray-300 rounded-xl p-4 text-center hover:bg-gray-100 transition h-full"
+            class="border-2 border-line rounded-xl p-4 text-center hover:bg-paper-dim transition h-full"
           >
             <NuxtLink
               :to="article.href"
-              class="text-lg font-semibold text-[#0057A0] hover:text-[#0057A0]/60 capitalize block h-full flex flex-col items-center justify-center"
+              class="text-lg font-semibold text-blue hover:text-blue/60 capitalize block h-full flex flex-col items-center justify-center"
             >
               <span>{{ article.title }}</span>
               <time
                 v-if="article.timestamp"
                 :datetime="article.timestamp"
-                class="block text-xs text-gray-500 font-normal mt-1 normal-case"
+                class="block text-xs text-grey font-normal mt-1 normal-case"
               >
                 {{ formatDate(article.timestamp) }}
               </time>
@@ -36,12 +36,12 @@
       <!-- Navigation buttons -->
       <button
         v-if="showPrevious"
-        class="absolute left-0 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-80 hover:bg-opacity-100 rounded-full p-2 shadow-lg transition-all duration-200 z-10"
+        class="absolute left-0 top-1/2 transform -translate-y-1/2 bg-card/80 hover:bg-card rounded-full p-2 shadow-lg transition-all duration-200 z-10"
         aria-label="Previous articles"
         @click="previousSlide"
       >
         <svg
-          class="w-6 h-6 text-[#0057A0]"
+          class="w-6 h-6 text-blue"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -57,12 +57,12 @@
 
       <button
         v-if="showNext"
-        class="absolute right-0 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-80 hover:bg-opacity-100 rounded-full p-2 shadow-lg transition-all duration-200 z-10"
+        class="absolute right-0 top-1/2 transform -translate-y-1/2 bg-card/80 hover:bg-card rounded-full p-2 shadow-lg transition-all duration-200 z-10"
         aria-label="Next articles"
         @click="nextSlide"
       >
         <svg
-          class="w-6 h-6 text-[#0057A0]"
+          class="w-6 h-6 text-blue"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -90,8 +90,8 @@
           class="w-2 h-2 rounded-full transition-all duration-200"
           :class="
             currentSlide === index
-              ? 'bg-[#0057A0]'
-              : 'bg-gray-300 hover:bg-gray-400'
+              ? 'bg-blue'
+              : 'bg-line hover:bg-grey'
           "
         /></button>
     </div>
@@ -100,7 +100,7 @@
     <div class="flex justify-center mt-6">
       <NuxtLink
         to="/arthra"
-        class="inline-flex items-center px-6 py-3 text-[#0057A0] font-medium rounded-lg hover:text-[#0057A0]/80 transition-colors duration-200"
+        class="inline-flex items-center px-6 py-3 text-blue font-medium rounded-lg hover:text-blue/80 transition-colors duration-200"
       >
         Δείτε όλα τα άρθρα
         <svg

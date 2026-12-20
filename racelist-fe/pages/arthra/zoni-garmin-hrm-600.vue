@@ -382,7 +382,7 @@
         <li>
           <nuxt-link
             to="/arthra/garmin-forerunner-970/"
-            class="underline hover:bg-blue-deep hover:text-white pr-0.5 py-0.5"
+            class="underline hover:bg-blue-deep hover:text-paper pr-0.5 py-0.5"
           >
             Garmin Forerunner 970: Αναλυτική Παρουσίαση & Αξιολόγηση 2025
           </nuxt-link>
@@ -390,7 +390,7 @@
         <li>
           <nuxt-link
             to="/arthra/garmin-fenix-8/"
-            class="underline hover:bg-blue-deep hover:text-white pr-0.5 py-0.5"
+            class="underline hover:bg-blue-deep hover:text-paper pr-0.5 py-0.5"
           >
             Garmin Fenix 8: Αναλυτική Παρουσίαση & Αξιολόγηση 2025
           </nuxt-link>
@@ -398,7 +398,7 @@
         <li>
           <nuxt-link
             to="/arthra/garmin-forerunner-965/"
-            class="underline hover:bg-blue-deep hover:text-white pr-0.5 py-0.5"
+            class="underline hover:bg-blue-deep hover:text-paper pr-0.5 py-0.5"
           >
             Garmin Forerunner 965: Αναλυτική Παρουσίαση & Αξιολόγηση 2025
           </nuxt-link>

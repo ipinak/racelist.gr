@@ -10,43 +10,43 @@
       class="absolute inset-0 w-full h-full pointer-events-none z-0"
     >
       <path
+        style="stroke: var(--color-ink)"
         :d="route.d"
         fill="none"
-        stroke="#0f1f2e"
         stroke-opacity="0.35"
         stroke-width="1.5"
         stroke-dasharray="2 6"
         stroke-linecap="round"
       />
-      <path :d="route.d" fill="none" stroke="#f3f5f8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+      <path style="stroke: var(--color-paper)" :d="route.d" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
       <path
         class="race-band-draw"
         :d="route.d"
         pathLength="1"
         stroke-dasharray="1 1"
         fill="none"
-        :stroke="cancelled ? '#5c6570' : '#d98e2b'"
+        :style="{ stroke: cancelled ? 'var(--color-grey)' : 'var(--color-flag)' }"
         stroke-width="3.5"
         stroke-linecap="round"
         stroke-linejoin="round"
       />
       <g :transform="`translate(${route.start.x} ${route.start.y})`">
-        <rect x="-7" y="-7" width="14" height="14" fill="#0f1f2e" />
+        <rect style="fill: var(--color-ink)" x="-7" y="-7" width="14" height="14" />
       </g>
       <g :transform="`translate(${route.end.x} ${route.end.y})`">
-        <rect x="-8" y="-8" width="8" height="8" fill="#0f1f2e" />
-        <rect x="0" y="-8" width="8" height="8" fill="#f3f5f8" stroke="#0f1f2e" />
-        <rect x="-8" y="0" width="8" height="8" fill="#f3f5f8" stroke="#0f1f2e" />
-        <rect x="0" y="0" width="8" height="8" fill="#0f1f2e" />
+        <rect style="fill: var(--color-ink)" x="-8" y="-8" width="8" height="8" />
+        <rect style="fill: var(--color-paper); stroke: var(--color-ink)" x="0" y="-8" width="8" height="8" />
+        <rect style="fill: var(--color-paper); stroke: var(--color-ink)" x="-8" y="0" width="8" height="8" />
+        <rect style="fill: var(--color-ink)" x="0" y="0" width="8" height="8" />
         <text
           v-if="distance"
           class="hidden md:inline font-mono"
+          style="fill: var(--color-ink)"
           x="-14"
           y="-14"
           text-anchor="end"
           font-size="11"
           font-weight="500"
-          fill="#0f1f2e"
         >
           ΤΕΡΜΑΤΙΣΜΟΣ · {{ distance.toUpperCase() }}
         </text>

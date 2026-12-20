@@ -10,6 +10,7 @@
       </NuxtLink>
 
       <div class="md:hidden flex items-center gap-3">
+      <ThemeToggle />
       <XmasToggle />
       <!-- Mobile burger button -->
       <button
@@ -61,7 +62,10 @@
             Εργαλεία
           </NuxtLink>
         </div>
-        <XmasToggle />
+        <div class="flex items-center gap-2">
+          <ThemeToggle />
+          <XmasToggle />
+        </div>
         <CtaButton href="mailto:hey@racelist.gr">
           Πρόσθεσε αγώνα
         </CtaButton>
@@ -94,5 +98,6 @@
   import { ref } from 'vue';
   import CtaButton from '~/components/CtaButton.vue';
   import XmasToggle from '~/components/XmasToggle.vue';
+  import ThemeToggle from '~/components/ThemeToggle.vue';
   const isMenuOpen = ref(false);
 </script>

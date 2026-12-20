@@ -137,14 +137,14 @@
     font-size: 0.6rem;
     font-weight: 600;
     text-transform: uppercase;
-    color: #123a63;
+    color: var(--color-blue-deep);
     letter-spacing: 1px;
   }
 
   .flip-separator {
     font-size: 1.2rem;
     font-weight: 700;
-    color: #123a63;
+    color: var(--color-blue-deep);
     margin-bottom: 16px;
   }
 

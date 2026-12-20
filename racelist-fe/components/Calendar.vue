@@ -7,14 +7,14 @@
     </div>
 
     <table
-      class="w-full max-w-4xl mx-auto bg-white border border-gray-200 rounded shadow"
+      class="w-full max-w-4xl mx-auto bg-card border border-line rounded shadow"
     >
       <thead>
         <tr>
           <th
             v-for="day in days"
             :key="day"
-            class="bg-[#0057A0] p-2 text-white"
+            class="bg-blue-deep p-2 text-white"
           >
             {{ day }}
           </th>
@@ -25,12 +25,12 @@
           <td
             v-for="(day, j) in week"
             :key="j"
-            class="h-16 border border-gray-200 text-center relative"
+            class="h-16 border border-line text-center relative"
           >
             <span v-if="day">{{ day }}</span>
             <div
               v-if="hasEvent(day)"
-              class="w-2 h-2 bg-[#0057A0] rounded-full absolute bottom-1 left-1/2 -translate-x-1/2"
+              class="w-2 h-2 bg-blue rounded-full absolute bottom-1 left-1/2 -translate-x-1/2"
             />
           </td>
         </tr>

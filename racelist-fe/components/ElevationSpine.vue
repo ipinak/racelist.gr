@@ -17,18 +17,18 @@
       aria-hidden="true"
     >
       <polyline
+        style="stroke: var(--color-blue)"
         points="0,100 80,95 150,60 220,40 300,70 380,55 460,20 540,45 620,85 700,90 780,60 860,30 940,50 1020,75 1100,65 1200,95"
         fill="none"
-        stroke="#1F5FA8"
         stroke-width="3"
       />
       <polygon
+        style="fill: var(--color-blue)"
         points="0,100 80,95 150,60 220,40 300,70 380,55 460,20 540,45 620,85 700,90 780,60 860,30 940,50 1020,75 1100,65 1200,95 1200,120 0,120"
-        fill="#1F5FA8"
         opacity="0.12"
       />
-      <circle cx="460" cy="20" r="5" fill="#D98E2B" />
-      <circle cx="860" cy="30" r="5" fill="#6FA8D9" />
+      <circle style="fill: var(--color-flag)" cx="460" cy="20" r="5" />
+      <circle style="fill: var(--color-sky)" cx="860" cy="30" r="5" />
     </svg>
   </div>
 </template>

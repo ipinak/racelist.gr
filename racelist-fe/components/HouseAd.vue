@@ -2,7 +2,7 @@
   <component
     :is="tag"
     v-if="ad && layout === 'card'"
-    class="grid grid-cols-1 sm:grid-cols-[1fr_190px] bg-white border border-line rounded-[14px] overflow-hidden shadow-[0_8px_24px_-14px_rgba(15,31,46,0.35)]"
+    class="grid grid-cols-1 sm:grid-cols-[1fr_190px] bg-card border border-line rounded-[14px] overflow-hidden shadow-[0_8px_24px_-14px_rgba(15,31,46,0.35)]"
   >
     <div class="p-6">
       <span
@@ -107,7 +107,7 @@
   <component
     :is="tag"
     v-else-if="ad && layout === 'tile'"
-    class="block w-[300px] bg-white border border-line rounded-[14px] overflow-hidden shadow-[0_8px_24px_-14px_rgba(15,31,46,0.35)]"
+    class="block w-[300px] bg-card border border-line rounded-[14px] overflow-hidden shadow-[0_8px_24px_-14px_rgba(15,31,46,0.35)]"
   >
     <div class="p-5">
       <span
@@ -172,7 +172,7 @@
   <component
     :is="tag"
     v-else-if="ad && layout === 'banner' && showBanner"
-    class="bg-white border-b border-line"
+    class="bg-card border-b border-line"
   >
     <div class="max-w-[1180px] mx-auto px-4 md:px-8 py-2.5 flex items-center gap-3.5 text-[13px]">
       <img
