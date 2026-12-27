@@ -1,0 +1,1 @@
+import{a5 as o,G as s,h as a}from"./D-H7JW7U.js";const e=()=>{const t=new Date;return t.setHours(0,0,0,0),t.getTime()},u=()=>{const t=o("today",e);return s(()=>{t.value=e()}),a(()=>new Date(t.value))};export{u};
