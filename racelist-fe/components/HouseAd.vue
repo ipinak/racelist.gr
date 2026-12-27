@@ -2,6 +2,7 @@
   <component
     :is="tag"
     v-if="ad && layout === 'card'"
+    data-snow
     class="grid grid-cols-1 sm:grid-cols-[1fr_190px] bg-card border border-line rounded-[14px] overflow-hidden shadow-[0_8px_24px_-14px_rgba(15,31,46,0.35)]"
   >
     <div class="p-6">
@@ -107,6 +108,7 @@
   <component
     :is="tag"
     v-else-if="ad && layout === 'tile'"
+    data-snow
     class="block w-[300px] bg-card border border-line rounded-[14px] overflow-hidden shadow-[0_8px_24px_-14px_rgba(15,31,46,0.35)]"
   >
     <div class="p-5">

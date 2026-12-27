@@ -161,7 +161,7 @@ html.dark :is(.bg-ink, .bg-blue-deep, .bg-flag) {
    Christmas theme (seasonal, opt-in/out).
    Everything is scoped to html.theme-xmas, so with the class absent the
    site is untouched. Toggled by components/XmasToggle.vue; on by default
-   in December (composables/useXmasTheme.js).
+   from 1 December to 6 January (composables/useXmasTheme.js).
    Palette from design-explorations "Χριστουγεννιάτικο" mockup.
    ------------------------------------------------------------------ */
 html.theme-xmas {
@@ -223,28 +223,82 @@ html.theme-xmas .xmas-stripe {
   );
 }
 
-.xmas-snow {
-  position: fixed;
+/* Snow (composables/useSnow.js). Below the sticky header and cookie banner. */
+.snow-layer {
+  position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  z-index: 35;
+}
+.snow-sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
   z-index: 40;
 }
-.xmas-flake {
+.snow-drift,
+.snow-ball,
+.snow-splat {
   position: absolute;
-  top: -20px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 2px rgba(15, 59, 46, 0.35);
-  opacity: 0.85;
-  animation: xmas-snow linear infinite;
+  left: 0;
+  top: 0;
+  max-width: none;
 }
-@keyframes xmas-snow {
-  0% { transform: translateY(-20px); }
-  100% { transform: translateY(110vh); }
+/* Sideways swipes push snow; vertical ones still scroll the page. */
+.snow-layer.is-touch .snow-drift {
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+}
+.snow-ball {
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 30%, #e6eef6 65%, #b9cbdc);
+  box-shadow: 0 0 0 1px rgba(92, 122, 150, 0.35), 0 2px 5px rgba(20, 45, 70, 0.3);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.snow-ball.is-held {
+  cursor: grabbing;
+}
+/* Larger target than the ball itself. */
+.snow-ball::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+}
+.is-touch .snow-ball::after {
+  inset: -12px;
+}
+/* Specks that turn with the ball, so rolling is visible. */
+.snow-ball i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 62%, rgba(120, 150, 180, 0.3) 0, transparent 14%),
+    radial-gradient(circle at 66% 30%, rgba(120, 150, 180, 0.24) 0, transparent 12%),
+    radial-gradient(circle at 60% 74%, rgba(120, 150, 180, 0.28) 0, transparent 16%);
+}
+.snow-splat {
+  animation: snow-splat ease-in forwards;
+}
+@keyframes snow-splat {
+  0% { transform: scale(0.5); }
+  2% { transform: scale(1); }
+  35% { transform: none; opacity: 1; }
+  100% { transform: translateY(18px) scaleY(1.15); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .xmas-snow { display: none; }
+  .snow-layer,
+  .snow-sky { display: none; }
 }
 
 /* Logo accent + header tint. */

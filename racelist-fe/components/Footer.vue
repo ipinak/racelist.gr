@@ -1,5 +1,5 @@
 <template>
-  <footer class="bg-ink text-paper">
+  <footer data-snow class="bg-ink text-paper">
     <div
       class="max-w-[1180px] mx-auto px-4 md:px-8 py-12 grid gap-8 grid-cols-1 md:grid-cols-4"
     >

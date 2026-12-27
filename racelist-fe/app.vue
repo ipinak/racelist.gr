@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen flex flex-col bg-paper text-ink font-sans">
+  <div class="relative min-h-screen flex flex-col bg-paper text-ink font-sans">
     <XmasDecor />
     <HouseAd placement="sitewide" />
     <Header />

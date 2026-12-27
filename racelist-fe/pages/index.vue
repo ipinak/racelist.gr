@@ -7,7 +7,7 @@
     <section data-sheet="0" class="relative pt-8 md:pt-12 pb-8 md:pb-12">
       <TopoSheet :sheet="sheets[0]" :number="1" />
       <div class="topo-wrap">
-        <div class="max-w-[720px] bg-paper/85 border border-line p-5 md:p-7">
+        <div data-snow class="max-w-[720px] bg-paper/85 border border-line p-5 md:p-7">
           <div
             v-if="upcoming.length"
             class="font-mono text-xs tracking-[2px] uppercase text-blue mb-3 flex items-center gap-2.5"
@@ -29,12 +29,14 @@
           <div class="flex flex-wrap gap-4">
             <NuxtLink
               to="/agwnes"
+              data-snow="12"
               class="bg-blue-deep text-paper px-7 py-3.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 hover:bg-ink transition-colors"
             >
               Βρες αγώνα →
             </NuxtLink>
             <NuxtLink
               to="/tools-for-runners"
+              data-snow="12"
               class="border-[1.5px] border-blue-deep text-blue-deep px-7 py-3.5 rounded-full text-sm font-semibold hover:bg-paper-dim transition-colors"
             >
               Εργαλεία δρομέα
@@ -61,7 +63,7 @@
     <section data-sheet="1" class="relative pt-4 pb-16 md:pb-24">
       <TopoSheet :sheet="sheets[1]" :number="2" />
       <div class="topo-wrap">
-        <div class="bg-paper/95 border border-line">
+        <div data-snow class="bg-paper/95 border border-line">
           <div class="flex flex-wrap justify-between items-baseline gap-4 px-6 md:px-8 pt-7 pb-5">
             <div>
               <div class="font-mono text-[11px] uppercase tracking-wide text-blue mb-1">
@@ -85,6 +87,7 @@
             <div class="mt-6 text-center">
               <NuxtLink
                 to="/agwnes"
+                data-snow="12"
                 class="bg-blue-deep text-paper px-7 py-3.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 hover:bg-ink transition-colors"
               >
                 Όλοι οι αγώνες, με φίλτρα περιοχής &amp; απόστασης →
@@ -101,6 +104,7 @@
       <div class="topo-wrap">
         <NuxtLink
           to="/turbo-run"
+          data-snow
           class="group block rounded-2xl border-[1.5px] border-blue-deep bg-paper-dim/95 no-underline transition-colors hover:bg-paper"
         >
           <div class="flex flex-wrap items-center justify-between gap-6 px-6 md:px-10 py-8 md:py-10">
@@ -117,6 +121,7 @@
               </p>
             </div>
             <span
+              data-snow="12"
               class="bg-blue-deep text-paper px-7 py-3.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 group-hover:bg-ink transition-colors"
             >
               Παίξε τώρα →
@@ -130,7 +135,7 @@
     <section data-sheet="3" class="relative py-20 md:py-28 border-t border-line md:min-h-[820px]">
       <TopoSheet :sheet="sheets[3]" :number="4" />
       <div class="topo-wrap">
-        <div class="bg-blue-deep/95 text-paper px-6 md:px-10 py-9 md:py-10">
+        <div data-snow class="bg-blue-deep/95 text-paper px-6 md:px-10 py-9 md:py-10">
           <div class="flex flex-wrap justify-between items-baseline gap-4 mb-8">
             <div>
               <div class="font-mono text-[11px] uppercase tracking-wide text-sky mb-1">
@@ -167,7 +172,7 @@
     <section data-sheet="4" class="relative pt-20 md:pt-28 pb-40 md:pb-48 border-t border-line md:min-h-[900px]">
       <TopoSheet :sheet="sheets[4]" :number="5" />
       <div class="topo-wrap flex flex-col gap-10">
-        <div class="bg-paper/95 border border-line">
+        <div data-snow class="bg-paper/95 border border-line">
           <div class="flex flex-wrap justify-between items-baseline gap-4 px-6 md:px-8 pt-7 pb-5">
             <div>
               <div class="font-mono text-[11px] uppercase tracking-wide text-blue mb-1">
@@ -194,7 +199,7 @@
           </ul>
         </div>
 
-        <div class="bg-paper/95 border border-line px-6 md:px-8 py-8">
+        <div data-snow class="bg-paper/95 border border-line px-6 md:px-8 py-8">
           <div class="font-mono text-[11px] uppercase tracking-wide text-trail mb-1.5">
             Σημείο τροφοδοσίας
           </div>
