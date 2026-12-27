@@ -8,11 +8,11 @@
 export const STEP = 4; // width of one drift column
 
 const GRAVITY = 1400;
-const REPOSE = 0.75; // steepest stable slope between neighbouring columns
+const REPOSE = 1.4; // steepest stable slope between neighbouring columns
 const EDGE_REPOSE = 2; // height an edge column can hold, in multiples of STEP
 const MAX_CLUMPS = 120;
-const FILL_TIME = 300; // s; background build-up covers ~63% of the gap in this time
-const FLAKE_RATE = 0.004; // snow per landing flake, per px of drift depth; higher piles up faster
+const FILL_TIME = 1500; // s for the background build-up alone to fill a ledge
+const FLAKE_RATE = 0.0008; // snow per landing flake, per px of drift depth; higher piles up faster
 const ROLL_FRICTION = 520;
 const HARD_LANDING = 1000; // a dropped ball faster than this breaks
 const PUSH_MEMORY = 0.25; // s without contact before a push counts as over
@@ -21,6 +21,9 @@ const FORM_AREA = 110; // px² of heaped snow needed for a ball
 const FIRST_BALL_RADIUS = 11;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// Snow builds up at a steady pace and only slows near the top of the drift.
+const growth = (h, cap) => clamp(3 * (1 - h / cap), 0, 1);
 
 // Smooth 1D noise, 0 to 1, that never visibly repeats.
 const hash = (n) => {
@@ -35,12 +38,17 @@ const noise = (x) => {
 
 // How deep the snow gets along a ledge, as a share of its depth: broad mounds,
 // smaller lumps on top, thin spots between, and more on the side the wind
-// blows towards.
-function driftShape(seed, x, along) {
+// blows towards. Deep snow evens out into a blanket with wider, softer mounds.
+function driftShape(seed, x, along, depth) {
+  const wide = Math.max(1, depth / 40);
   const lumps =
-    0.55 * noise(seed + x / 150) + 0.3 * noise(seed * 2 + x / 52) + 0.15 * noise(seed * 3 + x / 17);
+    0.55 * noise(seed + x / (150 * wide)) +
+    0.3 * noise(seed * 2 + x / (52 * wide)) +
+    0.15 * noise(seed * 3 + x / (17 * wide));
   const lean = (hash(seed) - 0.5) * 0.7;
-  return clamp((lumps - 0.5) * 2 + 0.52 + lean * (along * 2 - 1), 0.07, 1.3);
+  const uneven = clamp((lumps - 0.5) * 2 + 0.52 + lean * (along * 2 - 1), 0.07, 1.3);
+  const blanket = clamp((depth - 24) / 60, 0, 0.55);
+  return uneven + (0.75 - uneven) * blanket;
 }
 
 export function createSnow({
@@ -50,6 +58,7 @@ export function createSnow({
   maxBalls = 12,
 } = {}) {
   let ledges = [];
+  const parked = new Map(); // ledges not on the page now; they keep their snow
   const flakes = [];
   const clumps = [];
   const balls = [];
@@ -74,24 +83,27 @@ export function createSnow({
     const cap = new Float32Array(n);
     const h = new Float32Array(n);
     const hang = new Float32Array(n); // how far snow droops over the edge
-    const taper = [14 + hash(ledge.seed + 1) * 60, 14 + hash(ledge.seed + 2) * 60];
+    // Each end is rounded off, one more gently than the other.
+    const taper = [1, 2].map((k) =>
+      Math.min(w / 2, spec.depth * (1.3 + hash(ledge.seed + k) * 0.8)));
     for (let i = 0; i < n; i++) {
       const edge = Math.min(i + 0.5, n - i - 0.5) * STEP;
       const d = radius - (edge + inset);
       base[i] = d > 0 ? radius - Math.sqrt(radius * radius - d * d) : 0;
       const px = i * STEP;
-      const end = Math.min(1, edge / Math.min(taper[i < n / 2 ? 0 : 1], w / 4));
-      cap[i] = spec.depth * driftShape(ledge.seed, px, i / n) * (0.15 + 0.85 * Math.sqrt(end));
+      const end = Math.min(1, edge / taper[i < n / 2 ? 0 : 1]);
+      cap[i] = spec.depth * driftShape(ledge.seed, px, i / n, spec.depth) * (0.06 + 0.94 * Math.sin((end * Math.PI) / 2));
       hang[i] = 6 * Math.max(0, noise(ledge.seed * 5 + px / 26) * 1.7 - 0.7);
     }
     // A narrow ledge can fall entirely in a thin spot: give each one at least
     // one proper mound.
     const lift = Math.max(1, (spec.depth * 0.9) / Math.max(...cap));
+    const dusting = Math.min(1, 40 / spec.depth); // start thin on deep ledges too
     for (let i = 0; i < n; i++) {
       cap[i] *= lift;
       h[i] = heights
         ? heights[Math.floor((i / n) * heights.length)]
-        : cap[i] * (0.03 + 0.27 * noise(ledge.seed * 4 + (i * STEP) / 38));
+        : cap[i] * dusting * (0.03 + 0.27 * noise(ledge.seed * 4 + (i * STEP) / 38));
     }
     Object.assign(ledge, {
       x, w, n, base, cap, h, hang,
@@ -110,8 +122,9 @@ export function createSnow({
   function setLedges(specs) {
     const known = new Map(ledges.map((l) => [l.id, l]));
     ledges = specs.map((spec) => {
-      const old = known.get(spec.id);
+      const old = known.get(spec.id) || parked.get(spec.id);
       known.delete(spec.id);
+      parked.delete(spec.id);
       if (!old) {
         const ledge = { id: spec.id, seed: random() * 1000, fixed: spec.fixed ?? null };
         shapeLedge(ledge, spec);
@@ -134,6 +147,7 @@ export function createSnow({
       return old;
     });
     for (const gone of known.values()) {
+      parked.set(gone.id, gone);
       for (const b of balls) if (b.ledge === gone) drop(b, 0);
       if (push?.ledge === gone) push = null;
     }
@@ -162,7 +176,7 @@ export function createSnow({
       total += weight;
     }
     for (const [i, weight] of weights) {
-      const room = natural ? clamp(1 - l.h[i] / l.cap[i], 0, 1) : 1;
+      const room = natural ? growth(l.h[i], l.cap[i]) : 1;
       l.h[i] += ((area / STEP) * weight * room) / total;
     }
     l.dirty = true;
@@ -249,14 +263,12 @@ export function createSnow({
     if (ambientTimer < 0.5) return;
     const share = ambientTimer / FILL_TIME;
     ambientTimer = 0;
-    for (const l of ledges) {
+    for (const l of [...ledges, ...parked.values()]) {
       let gained = 0;
       for (let i = 0; i < l.n; i++) {
-        const room = l.cap[i] - l.h[i];
-        if (room > 0) {
-          l.h[i] += room * share;
-          gained += room * share;
-        }
+        const more = l.cap[i] * share * growth(l.h[i], l.cap[i]);
+        l.h[i] += more;
+        gained += more;
       }
       if (gained / l.n > 0.01) l.dirty = true;
     }

@@ -29,14 +29,14 @@
           <div class="flex flex-wrap gap-4">
             <NuxtLink
               to="/agwnes"
-              data-snow="12"
+              data-snow="60"
               class="bg-blue-deep text-paper px-7 py-3.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 hover:bg-ink transition-colors"
             >
               Βρες αγώνα →
             </NuxtLink>
             <NuxtLink
               to="/tools-for-runners"
-              data-snow="12"
+              data-snow="60"
               class="border-[1.5px] border-blue-deep text-blue-deep px-7 py-3.5 rounded-full text-sm font-semibold hover:bg-paper-dim transition-colors"
             >
               Εργαλεία δρομέα
@@ -87,7 +87,7 @@
             <div class="mt-6 text-center">
               <NuxtLink
                 to="/agwnes"
-                data-snow="12"
+                data-snow="60"
                 class="bg-blue-deep text-paper px-7 py-3.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 hover:bg-ink transition-colors"
               >
                 Όλοι οι αγώνες, με φίλτρα περιοχής &amp; απόστασης →
@@ -121,7 +121,7 @@
               </p>
             </div>
             <span
-              data-snow="12"
+              data-snow="60"
               class="bg-blue-deep text-paper px-7 py-3.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 group-hover:bg-ink transition-colors"
             >
               Παίξε τώρα →

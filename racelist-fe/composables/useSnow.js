@@ -12,10 +12,28 @@ import { createSnow, STEP } from '~/shared/snow';
 // in it, so they scroll natively with the content. `sky` is a canvas fixed to
 // the viewport, for whatever is in the air. `active` turns it all on and off.
 
-const PAD_TOP = 16; // room above a full drift for heaps being pushed
+const PAD_TOP = 20; // room above a drift for heaps being pushed
 const PAD_X = 8;
 const SPLAT_MS = 7000;
 const FLICK_MS = 90; // only the last moments of a drag decide the throw
+
+// The snow lasts until the page is reloaded: it survives navigation, and
+// turning the theme off and on.
+let snow = null;
+const ids = new WeakMap(); // element -> ledge id
+
+// The same spot on the same page gets the same id every time it is rendered,
+// so a page still has its snow when the visitor returns to it.
+function ledgeId(el, taken) {
+  if (!ids.has(el)) {
+    const path = window.location.pathname.replace(/\/$/, '');
+    const name = `${path} ${el.tagName} ${el.dataset.snow} ${el.className}`;
+    let n = 0;
+    while (taken.has(`${name} ${n}`)) n++;
+    ids.set(el, `${name} ${n}`);
+  }
+  return ids.get(el);
+}
 
 export function useSnow({ layer, sky, active }) {
   let stop = null;
@@ -39,8 +57,8 @@ export function useSnow({ layer, sky, active }) {
 function start(layer, sky) {
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   const small = window.innerWidth < 768;
-  const maxDepth = small ? 14 : 24;
-  const snow = createSnow({
+  const maxDepth = small ? 70 : 110; // deep enough to bury the text above a ledge
+  snow ??= createSnow({
     flakeCount: small ? 32 : 75,
     maxBallRadius: small ? 21 : 26,
     maxBalls: small ? 6 : 12,
@@ -52,9 +70,8 @@ function start(layer, sky) {
   const drifts = new Map(); // ledge id -> { canvas, ... }
   const ballEls = new Map(); // ball id -> { el, core, ... }
   const splats = new Set();
-  const ids = new WeakMap(); // element -> ledge id
+  const watched = new WeakSet();
   const resize = new ResizeObserver(measure);
-  let nextId = 1;
   let origin = layer.getBoundingClientRect();
   let held = null;
   let last = null; // last pointer position, for pushing
@@ -66,17 +83,21 @@ function start(layer, sky) {
   function measure() {
     origin = layer.getBoundingClientRect();
     const specs = [];
-    for (const el of document.querySelectorAll('[data-snow]')) {
+    const els = [...document.querySelectorAll('[data-snow]')];
+    const taken = new Set(els.map((el) => ids.get(el)));
+    for (const el of els) {
       const r = el.getBoundingClientRect();
       if (r.width < 40 || r.height < 8) continue; // hidden or tiny
       const style = getComputedStyle(el);
       const fixed = style.position === 'fixed';
-      if (!ids.has(el)) {
-        ids.set(el, nextId++);
-        if (fixed) resize.observe(el); // resizes without the page noticing
+      const id = ledgeId(el, taken);
+      taken.add(id);
+      if (fixed && !watched.has(el)) {
+        watched.add(el);
+        resize.observe(el); // resizes without the page noticing
       }
       specs.push({
-        id: ids.get(el),
+        id,
         x: r.left - origin.left,
         y: r.top - origin.top,
         w: r.width,
@@ -115,7 +136,11 @@ function start(layer, sky) {
       drifts.set(l.id, d);
       l.dirty = true;
     }
-    const above = l.depth + PAD_TOP;
+    // Only as tall as the snow (in steps, to avoid constant resizing), so on
+    // touch screens the empty space above a drift stays free.
+    let peak = 0;
+    for (let i = 0; i < l.n; i++) peak = Math.max(peak, l.h[i] - l.base[i]);
+    const above = Math.ceil(peak / 16) * 16 + PAD_TOP;
     const below = Math.ceil(Math.max(l.base[0], 0)) + 8;
     const w = Math.ceil(l.w + PAD_X * 2);
     const h = above + below;
@@ -169,7 +194,7 @@ function start(layer, sky) {
       ctx.lineTo(x(b), top(b));
       ctx.quadraticCurveTo(x(b) + 3, top(b), x(b) + 3, above + l.base[b] + 1);
     };
-    const fill = ctx.createLinearGradient(0, above - l.depth, 0, above + 4);
+    const fill = ctx.createLinearGradient(0, above - Math.min(l.depth, 48), 0, above + 4);
     fill.addColorStop(0, '#ffffff');
     fill.addColorStop(0.55, '#f6fafe');
     fill.addColorStop(1, '#d5e2ee');
@@ -351,7 +376,9 @@ function start(layer, sky) {
     canvas.style.pointerEvents = 'none';
     const under = document.elementFromPoint(e.clientX, e.clientY);
     canvas.style.pointerEvents = '';
-    under?.closest('a, button')?.click();
+    const control = under?.closest('a, button, input, select, textarea, label');
+    control?.focus();
+    control?.click();
   }
 
   /* ---------- running ---------- */
@@ -392,6 +419,7 @@ function start(layer, sky) {
   frame = requestAnimationFrame(tick);
 
   return () => {
+    if (held) snow.release(held.ball, 0, 0);
     cancelAnimationFrame(frame);
     clearInterval(poll);
     resize.disconnect();

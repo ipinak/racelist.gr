@@ -1,5 +1,5 @@
 <template>
-  <li data-snow="10" class="bg-paper p-6 sm:p-7">
+  <li data-snow="60" class="bg-paper p-6 sm:p-7">
     <div class="font-mono text-[11px] uppercase tracking-wide text-blue mb-3">
       {{ latest ? 'Νέο' : 'Άρθρο' }}
     </div>
