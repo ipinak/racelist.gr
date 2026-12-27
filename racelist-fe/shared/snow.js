@@ -83,9 +83,15 @@ export function createSnow({
       const end = Math.min(1, edge / Math.min(taper[i < n / 2 ? 0 : 1], w / 4));
       cap[i] = spec.depth * driftShape(ledge.seed, px, i / n) * (0.15 + 0.85 * Math.sqrt(end));
       hang[i] = 6 * Math.max(0, noise(ledge.seed * 5 + px / 26) * 1.7 - 0.7);
+    }
+    // A narrow ledge can fall entirely in a thin spot: give each one at least
+    // one proper mound.
+    const lift = Math.max(1, (spec.depth * 0.9) / Math.max(...cap));
+    for (let i = 0; i < n; i++) {
+      cap[i] *= lift;
       h[i] = heights
         ? heights[Math.floor((i / n) * heights.length)]
-        : cap[i] * (0.03 + 0.27 * noise(ledge.seed * 4 + px / 38));
+        : cap[i] * (0.03 + 0.27 * noise(ledge.seed * 4 + (i * STEP) / 38));
     }
     Object.assign(ledge, {
       x, w, n, base, cap, h, hang,
@@ -98,17 +104,20 @@ export function createSnow({
     });
   }
 
-  // specs: [{ id, x, y, w, h, radius, depth }]. Known ids keep their snow.
+  // specs: [{ id, x, y, w, h, radius, depth, fixed }]. Known ids keep their
+  // snow. `fixed` is the distance from the top of the viewport for a ledge that
+  // stays put while the page scrolls, otherwise null.
   function setLedges(specs) {
     const known = new Map(ledges.map((l) => [l.id, l]));
     ledges = specs.map((spec) => {
       const old = known.get(spec.id);
       known.delete(spec.id);
       if (!old) {
-        const ledge = { id: spec.id, seed: random() * 1000 };
+        const ledge = { id: spec.id, seed: random() * 1000, fixed: spec.fixed ?? null };
         shapeLedge(ledge, spec);
         return ledge;
       }
+      old.fixed = spec.fixed ?? null;
       const dx = spec.x - old.rect.x;
       const key = `${spec.w}|${spec.h}|${spec.radius}|${spec.depth}`;
       if (key !== old.key) {
@@ -334,7 +343,7 @@ export function createSnow({
 
   function splat(b, ledge) {
     b.state = 'gone';
-    events.push({ type: 'splat', x: b.x, y: b.y, r: b.r });
+    events.push({ type: 'splat', x: b.x, y: b.y, r: b.r, fixed: ledge.fixed !== null });
     let left = area(b);
     if (ledge && Math.abs(b.y - ledge.y) < b.r * 2) {
       deposit(ledge, b.x, left * 0.6, b.r);
@@ -555,6 +564,9 @@ export function createSnow({
   function step(dt, nextView) {
     time += dt;
     view = nextView;
+    for (const l of ledges) {
+      if (l.fixed !== null) l.y = l.rect.y = view.y + l.fixed;
+    }
     const near = ledges.filter(
       (l) => l.y > view.y - 600 && l.y < view.y + view.h + 200
         || (l.rect.y < view.y + view.h && l.rect.y + l.rect.h > view.y),

@@ -96,6 +96,7 @@
   <div
     v-if="route"
     aria-hidden="true"
+    data-snow="14"
     class="hidden sm:flex fixed left-5 bottom-5 z-30 bg-ink text-paper font-mono text-xs tracking-[0.5px] rounded-md overflow-hidden shadow-[0_6px_20px_rgba(15,31,46,0.25)]"
   >
     <div class="px-3.5 py-2.5 border-r border-paper/20">

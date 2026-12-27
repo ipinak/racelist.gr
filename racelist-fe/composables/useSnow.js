@@ -6,6 +6,7 @@ import { createSnow, STEP } from '~/shared/snow';
 //
 // An element collects snow on its top edge when it has a `data-snow`
 // attribute. An optional number limits the depth in px: data-snow="10".
+// Elements with position: fixed work too.
 //
 // `layer` is an element covering the whole page. Drifts, balls and splats live
 // in it, so they scroll natively with the content. `sky` is a canvas fixed to
@@ -52,6 +53,7 @@ function start(layer, sky) {
   const ballEls = new Map(); // ball id -> { el, core, ... }
   const splats = new Set();
   const ids = new WeakMap(); // element -> ledge id
+  const resize = new ResizeObserver(measure);
   let nextId = 1;
   let origin = layer.getBoundingClientRect();
   let held = null;
@@ -67,15 +69,21 @@ function start(layer, sky) {
     for (const el of document.querySelectorAll('[data-snow]')) {
       const r = el.getBoundingClientRect();
       if (r.width < 40 || r.height < 8) continue; // hidden or tiny
-      if (!ids.has(el)) ids.set(el, nextId++);
+      const style = getComputedStyle(el);
+      const fixed = style.position === 'fixed';
+      if (!ids.has(el)) {
+        ids.set(el, nextId++);
+        if (fixed) resize.observe(el); // resizes without the page noticing
+      }
       specs.push({
         id: ids.get(el),
         x: r.left - origin.left,
         y: r.top - origin.top,
         w: r.width,
         h: r.height,
-        radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0,
+        radius: parseFloat(style.borderTopLeftRadius) || 0,
         depth: Math.min(maxDepth, Number(el.dataset.snow) || maxDepth),
+        fixed: fixed ? r.top : null,
       });
     }
     snow.setLedges(specs);
@@ -122,10 +130,13 @@ function start(layer, sky) {
       d.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       l.dirty = true;
     }
-    const place = `translate(${l.x - PAD_X}px, ${l.y - above}px)`;
+    const fixed = l.fixed !== null;
+    const x0 = l.x - PAD_X + (fixed ? origin.left : 0);
+    const place = `translate(${x0}px, ${(fixed ? l.fixed : l.y) - above}px)`;
     if (d.place !== place) {
       d.place = place;
       d.canvas.style.transform = place;
+      d.canvas.style.position = fixed ? 'fixed' : '';
     }
     if (!l.dirty) return;
     l.dirty = false;
@@ -224,13 +235,17 @@ function start(layer, sky) {
   }
 
   // A splat is drawn once, then slides and fades with a CSS animation.
-  function addSplat({ x, y, r }) {
+  function addSplat({ x, y, r, fixed }) {
+    if (fixed) {
+      x += origin.left;
+      y += origin.top;
+    }
     const size = Math.ceil(r * 5);
     const canvas = document.createElement('canvas');
     canvas.className = 'snow-splat';
     canvas.width = canvas.height = size * 2;
     canvas.style.cssText =
-      `width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px;` +
+      `position:${fixed ? 'fixed' : 'absolute'};width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px;` +
       `animation-duration:${SPLAT_MS}ms`;
     const ctx = canvas.getContext('2d');
     ctx.scale(2, 2);
@@ -367,11 +382,10 @@ function start(layer, sky) {
   sizeSky();
   measure();
   layer.classList.toggle('is-touch', coarse);
-  const resize = new ResizeObserver(measure);
   resize.observe(layer);
   // Catches moves that leave the page height unchanged (filters, images).
   const poll = setInterval(measure, 1000);
-  window.addEventListener('resize', sizeSky, { signal });
+  window.addEventListener('resize', () => { sizeSky(); measure(); }, { signal });
   window.addEventListener('pointermove', onMove, { signal, passive: true });
   window.addEventListener('pointerup', onUp, { signal });
   window.addEventListener('pointercancel', onUp, { signal });
