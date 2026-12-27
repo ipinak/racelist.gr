@@ -4,33 +4,34 @@
     <TopoRoute :sheets="sheets" />
 
     <!-- SHEET 1 · HERO -->
-    <section data-sheet="0" class="relative pt-16 md:pt-24 pb-24 md:pb-32 md:min-h-[860px]">
+    <section data-sheet="0" class="relative pt-8 md:pt-12 pb-8 md:pb-12">
       <TopoSheet :sheet="sheets[0]" :number="1" />
       <div class="topo-wrap">
-        <div class="max-w-[720px] bg-paper/85 border border-line p-6 md:p-9">
+        <div class="max-w-[720px] bg-paper/85 border border-line p-5 md:p-7">
           <div
-            class="font-mono text-xs tracking-[2px] uppercase text-blue mb-5 flex items-center gap-2.5"
+            v-if="upcoming.length"
+            class="font-mono text-xs tracking-[2px] uppercase text-blue mb-3 flex items-center gap-2.5"
           >
             <span class="w-6 h-px bg-blue inline-block" />
-            {{ races.length }} ΔΙΑΔΡΟΜΕΣ ΧΑΡΤΟΓΡΑΦΗΜΕΝΕΣ ΓΙΑ ΤΟ {{ currentDate.getFullYear() }}
+            {{ upcoming.length }} ΕΠΕΡΧΟΜΕΝΟΙ ΑΓΩΝΕΣ
           </div>
           <h1
-            class="font-display font-semibold text-4xl md:text-[60px] leading-[1.05] tracking-[-1.5px] mb-5"
+            class="font-display font-semibold text-3xl md:text-[46px] leading-[1.08] tracking-[-1px] mb-3"
           >
-            Κάθε αγώνας έχει ένα προφίλ.
-            <span class="text-blue italic font-medium">Διάβασέ το</span>
-            πριν τρέξεις.
+            Όλοι οι αγώνες δρόμου και βουνού.
+            <span class="text-blue italic font-medium">Βρες</span>
+            τον επόμενό σου.
           </h1>
-          <p class="text-[17px] text-grey max-w-lg leading-relaxed mb-8">
-            Ημερολόγιο αγώνων δρόμου και βουνού σε όλη την Ελλάδα, με δεδομένα
-            διαδρομής και εργαλεία προπόνησης — για να ξέρεις τι σε περιμένει.
+          <p class="text-base text-grey max-w-lg leading-relaxed mb-5">
+            Ημερολόγιο αγώνων σε όλη την Ελλάδα, με φίλτρα ανά περιοχή,
+            απόσταση και τύπο, και εργαλεία προπόνησης.
           </p>
           <div class="flex flex-wrap gap-4">
             <NuxtLink
               to="/agwnes"
               class="bg-blue-deep text-paper px-7 py-3.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 hover:bg-ink transition-colors"
             >
-              Εξερεύνησε αγώνες →
+              Βρες αγώνα →
             </NuxtLink>
             <NuxtLink
               to="/tools-for-runners"
@@ -40,15 +41,7 @@
             </NuxtLink>
           </div>
         </div>
-        <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <span
-            class="font-mono text-[11px] tracking-[1px] text-grey inline-flex items-center gap-2 bg-paper/85 px-2 py-1"
-          >
-            <svg width="12" height="16" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path d="M6 1v13M1 9l5 5 5-5" />
-            </svg>
-            ΚΑΝΕ SCROLL · Η ΔΙΑΔΡΟΜΗ ΣΕ ΑΚΟΛΟΥΘΕΙ
-          </span>
+        <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
           <button
             type="button"
             class="min-h-11 inline-flex items-center gap-2 rounded-full border border-line bg-paper/85 px-4 font-mono text-[11px] tracking-[1px] text-blue-deep hover:border-blue-deep transition-colors cursor-pointer"
@@ -65,7 +58,7 @@
     </section>
 
     <!-- SHEET 2 · RACES -->
-    <section data-sheet="1" class="relative py-20 md:py-28 border-t border-line md:min-h-[900px]">
+    <section data-sheet="1" class="relative pt-4 pb-16 md:pb-24">
       <TopoSheet :sheet="sheets[1]" :number="2" />
       <div class="topo-wrap">
         <div class="bg-paper/95 border border-line">
@@ -75,18 +68,28 @@
                 Ημερολόγιο
               </div>
               <h2 class="font-display font-semibold text-2xl tracking-[-0.5px]">
-                Επερχόμενοι αγώνες
+                Οι επόμενοι αγώνες
               </h2>
             </div>
             <NuxtLink
               to="/agwnes"
               class="font-mono text-xs font-medium text-blue border-blue border-b pb-0.5"
             >
-              ΟΛΟ ΤΟ ΗΜΕΡΟΛΟΓΙΟ →
+              ΟΛΟΙ ΟΙ ΑΓΩΝΕΣ &amp; ΦΙΛΤΡΑ →
             </NuxtLink>
           </div>
-          <div class="px-6 md:px-8 pb-8 pt-2 border-t border-ink">
-            <RaceCalendar :races="races" class="pt-6" />
+          <div class="px-5 md:px-8 pb-8 border-t border-ink">
+            <ul>
+              <RaceItem v-for="race in nextRaces" :key="race.ID" :race="race" />
+            </ul>
+            <div class="mt-6 text-center">
+              <NuxtLink
+                to="/agwnes"
+                class="bg-blue-deep text-paper px-7 py-3.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 hover:bg-ink transition-colors"
+              >
+                Όλοι οι αγώνες, με φίλτρα περιοχής &amp; απόστασης →
+              </NuxtLink>
+            </div>
           </div>
         </div>
       </div>
@@ -218,15 +221,23 @@
 <script setup>
   import SubmitRaceInfo from '@/components/SubmitRaceInfo.vue';
   import NewsletterSubmissionForm from '@/components/NewsletterSubmissionForm.vue';
-  import RaceCalendar from '@/components/RaceCalendar.vue';
+  import RaceItem from '@/components/RaceItem.vue';
+  import { upcomingRaces } from '~/shared/races';
   import TopoRoute from '@/components/TopoRoute.vue';
   import TopoSheet from '@/components/TopoSheet.vue';
   import { buildSheets } from '~/shared/topoTerrain';
   import ArticleComponent from '@/components/ArticleComponent.vue';
-  import { ref, shallowRef, onMounted } from 'vue';
+  import { computed, shallowRef, onMounted } from 'vue';
 
-  const races = ref([]);
-  const currentDate = ref(new Date());
+  // Only upcoming races (as of build) go into the prerender payload, not the
+  // whole dataset. The client re-filters by its own "today".
+  const { data: soon } = await useAsyncData('home-upcoming', async () => {
+    const { default: all } = await import('~/public/min.races.json');
+    return upcomingRaces(all);
+  });
+  const today = useToday();
+  const upcoming = computed(() => upcomingRaces(soon.value || [], today.value));
+  const nextRaces = computed(() => upcoming.value.slice(0, 10));
 
   const { articles } = useArticles();
   const latestArticles = articles.slice(0, 3);
@@ -252,11 +263,7 @@
     sheets.value = buildSheets(Math.floor(Math.random() * 1e6));
   };
 
-  onMounted(async () => {
-    reshuffle();
-    const res = await fetch('/min.races.json');
-    races.value = await res.json();
-  });
+  onMounted(reshuffle);
 </script>
 
 <style scoped>

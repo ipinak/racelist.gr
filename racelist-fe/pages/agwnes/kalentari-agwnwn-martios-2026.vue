@@ -19,7 +19,7 @@
   import RaceList from '~/components/Agwnes/RaceList.vue';
   import NewsletterSubmissionForm from '~/components/NewsletterSubmissionForm.vue';
 
-  const title = 'Αγώνες για τον Μάρτιο 2026';
+  const title = 'Αγώνες τον Μάρτιο 2026';
 
   const allRaces = ref([]);
   onMounted(async () => {

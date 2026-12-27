@@ -6,10 +6,10 @@
         class="relative z-[3] -mt-12 md:-mt-16 mb-8 bg-paper border border-line px-5 md:px-8 pt-4 pb-6 text-center"
       >
         <NuxtLink
-          to="/"
+          :to="backLink.to"
           class="inline-block mb-3 text-sm text-blue hover:text-blue-deep transition-colors"
         >
-          ← Επιστροφή στην αρχική
+          ← {{ backLink.label }}
         </NuxtLink>
         <h1 class="font-display text-3xl font-semibold text-ink">{{ race.Title }}</h1>
         <div class="mt-2 font-mono text-[11px] uppercase tracking-[1px] text-grey">
@@ -26,17 +26,60 @@
       </div>
 
       <div
+        v-else-if="past"
+        class="mb-6 border border-line bg-paper-dim text-center px-4 py-4 rounded-lg"
+        role="status"
+      >
+        <div class="font-semibold text-ink">Ο αγώνας ολοκληρώθηκε</div>
+        <div class="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
+          <a
+            v-if="race.ResultsLink"
+            :href="race.ResultsLink"
+            target="_blank"
+            rel="noopener"
+            class="text-blue hover:text-blue-deep"
+          >
+            Αποτελέσματα →
+          </a>
+          <NuxtLink
+            v-if="next"
+            :to="`/agwnas/${next.Slug}`"
+            class="text-blue hover:text-blue-deep"
+          >
+            Επόμενη διοργάνωση: {{ next.Title }} ({{ format(next.Date) }}) →
+          </NuxtLink>
+          <NuxtLink v-if="!next" to="/agwnes/" class="text-blue hover:text-blue-deep">
+            Δες τους επερχόμενους αγώνες →
+          </NuxtLink>
+        </div>
+      </div>
+
+      <div
         class="bg-paper-dim border-l-4 p-6 rounded-lg"
         :class="race.Cancelled ? 'border-cancel' : 'border-blue'"
       >
         <div class="space-y-4">
-          <FlipCountdown v-if="!race.Cancelled" :date="race.Date" />
+          <FlipCountdown v-if="!race.Cancelled && !past" :date="race.Date" />
           <div>
             <span class="font-semibold">Ημερομηνία:</span>
             {{ format(race.Date) }}
+            <span v-if="race.StartTime">· Εκκίνηση {{ race.StartTime }}</span>
           </div>
           <div>
             <span class="font-semibold">Τοποθεσία:</span> {{ race.Location }}
+          </div>
+          <div v-if="race.ElevationGain">
+            <span class="font-semibold">Θετική υψομετρική:</span>
+            +{{ race.ElevationGain }} μ
+          </div>
+          <div v-if="race.Price">
+            <span class="font-semibold">Κόστος συμμετοχής:</span> {{ race.Price }}
+          </div>
+          <div v-if="race.GpxUrl">
+            <span class="font-semibold">Διαδρομή:</span>
+            <a :href="race.GpxUrl" class="text-blue hover:text-blue-deep" download>
+              Λήψη GPX
+            </a>
           </div>
           <div v-if="race.Description">
             <span class="font-semibold">Περιγραφή</span>
@@ -52,13 +95,9 @@
               />
             </div>
           </div>
-          <div v-if="race.SignupLink && !race.Cancelled" class="mt-12 text-center">
+          <div v-if="race.SignupLink && !race.Cancelled && !past" class="mt-12 text-center">
             <CtaButton
-              :href="
-                race.SignupLink.includes('?')
-                  ? `${race.SignupLink}&utm_source=racelist.gr`
-                  : `${race.SignupLink}?utm_source=racelist.gr`
-              "
+              :href="withUtm(race.SignupLink)"
               target="_blank"
               size="lg"
               @click="trackRegistration"
@@ -66,6 +105,7 @@
               Εγγραφή στον αγώνα
             </CtaButton>
           </div>
+          <AddToCalendar v-if="!race.Cancelled && !past" :race="race" class="mt-6" />
         </div>
       </div>
 
@@ -88,8 +128,8 @@
       <RaceSuggestions />
     </div>
     <div v-else class="text-center text-lg text-grey">
-      <NuxtLink to="/" class="inline-block mb-6 text-blue hover:text-blue-deep transition-colors">
-        ← Επιστροφή στην αρχική
+      <NuxtLink to="/agwnes/" class="inline-block mb-6 text-blue hover:text-blue-deep transition-colors">
+        ← Όλοι οι αγώνες
       </NuxtLink>
       <div>Ο αγώνας δεν βρέθηκε</div>
     </div>
@@ -103,6 +143,8 @@
   import { raceEventParams } from '~/shared/analytics';
   import { useAnalytics } from '~/composables/useAnalytics';
   import RaceMapBand from '@/components/RaceMapBand.vue';
+  import AddToCalendar from '@/components/AddToCalendar.vue';
+  import { isPast, nextEdition, raceMonthPage, withUtm } from '~/shared/races';
 
   const format = formatDate;
   const route = useRoute();
@@ -156,6 +198,30 @@
           r.Slug === route.params.id || r.Slug === `${route.params.id}/`,
       ) ?? null,
   );
+
+  const today = useToday();
+  const past = computed(() => !!race.value && isPast(race.value, today.value));
+  const next = computed(() => (race.value ? nextEdition(race.value, allRaces) : null));
+
+  // "Back" goes to where the visitor came from when that was the race list
+  // (keeping their filters), otherwise to the race's month page.
+  const cameFrom = ref(null);
+  onMounted(() => {
+    const back = window.history.state?.back;
+    if (typeof back === 'string' && back.startsWith('/agwnes')) cameFrom.value = back;
+  });
+  const backLink = computed(() => {
+    if (cameFrom.value) {
+      return {
+        to: cameFrom.value,
+        label: cameFrom.value.includes('?') ? 'Πίσω στα αποτελέσματα' : 'Πίσω στους αγώνες',
+      };
+    }
+    const month = race.value ? raceMonthPage(race.value) : null;
+    return month?.href
+      ? { to: month.href, label: `Πίσω στον ${month.label}` }
+      : { to: '/agwnes/', label: 'Όλοι οι αγώνες' };
+  });
 
   const { triggerEvent } = useAnalytics();
   const trackRegistration = () =>
@@ -236,7 +302,7 @@
         `${race.value.Title} στις ${format(race.value.Date)}, ${race.value.Location}.${
           distances ? ` Αποστάσεις: ${distances}.` : ''
         }`,
-      ...(race.value.SignupLink && !race.value.Cancelled
+      ...(race.value.SignupLink && !race.value.Cancelled && !past.value
         ? {
             offers: {
               '@type': 'Offer',

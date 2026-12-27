@@ -28,9 +28,16 @@
         <span class="font-medium text-ink">Αποστάσεις:</span>
         {{ race.Distances.join(', ') }}
       </div>
-      <div v-if="race.SignupLink && !race.Cancelled" class="mt-1">
+      <div v-if="past && !race.Cancelled" class="mt-1">
+        <span
+          class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-paper-dim text-grey whitespace-nowrap"
+        >
+          Ολοκληρώθηκε
+        </span>
+      </div>
+      <div v-else-if="race.SignupLink && !race.Cancelled" class="mt-1">
         <a
-          :href="`${race.SignupLink}?utm_source=racelist.gr`"
+          :href="withUtm(race.SignupLink)"
           class="text-sm text-blue hover:text-blue-deep transition-colors"
           target="_blank"
           @click="trackRegistration"
@@ -38,7 +45,7 @@
           Εγγραφή →
         </a>
       </div>
-      <Countdown v-if="!race.Cancelled" :date="race.Date" />
+      <Countdown v-if="!race.Cancelled && !past" :date="race.Date" />
     </div>
 
     <div class="hidden sm:flex justify-end">
@@ -60,6 +67,7 @@
   import { computed } from 'vue';
   import { formatDate } from '~/shared/formatters';
   import { isTrail } from '~/shared/raceType';
+  import { isPast, withUtm } from '~/shared/races';
   import { raceEventParams } from '~/shared/analytics';
   import { useAnalytics } from '~/composables/useAnalytics';
 
@@ -72,6 +80,7 @@
 
   const format = formatDate;
   const trail = computed(() => isTrail(props.race));
+  const past = computed(() => isPast(props.race));
 
   const { triggerEvent } = useAnalytics();
   const trackRegistration = () =>
